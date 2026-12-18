@@ -8,7 +8,7 @@
   "scripts": {
     "dev:api": "tsx watch src/entrypoints/api.ts",
     "build": "tsc --project tsconfig.build.json",
-    "start": "node dist/src/entrypoints/api.js",
+    "start": "node dist/entrypoints/api.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "contract:emit": "prisma contract emit",
