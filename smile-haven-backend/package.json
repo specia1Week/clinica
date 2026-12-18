@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev:api": "tsx watch src/entrypoints/api.ts",
-    "build": "tsc --project tsconfig.json",
+    "build": "tsc --project tsconfig.build.json",
     "start": "node dist/src/entrypoints/api.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
