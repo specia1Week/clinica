@@ -7,6 +7,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import {
   IconoCalendario,
   IconoCandado,
+  IconoCheck,
   IconoEscudo,
   IconoFlechaDerecha,
   IconoOjo,
@@ -262,7 +263,9 @@ export function RegistroPage() {
                       <ul className="mt-2 space-y-1 text-[11px]" aria-label="Requisitos de la contraseña">
                         {reqs.map((r) => (
                           <li key={r.codigo} className={r.cumple ? 'text-emerald-700 dark:text-emerald-300' : 'text-subtle'}>
-                            <span aria-hidden="true" className="mr-1.5">{r.cumple ? '?' : '?'}</span>{r.etiqueta}
+                            <span aria-hidden="true" className="mr-1.5 inline-flex size-3.5 items-center justify-center align-[-2px]">
+                              {r.cumple ? <IconoCheck className="size-3" /> : <span className="size-1 rounded-full bg-current opacity-70" />}
+                            </span>{r.etiqueta}
                           </li>
                         ))}
                       </ul>
@@ -290,7 +293,7 @@ export function RegistroPage() {
                 </div>
 
                 <Button type="submit" cargando={enviando} className="group mt-1 w-full">
-                  {enviando ? 'Creando cuenta?' : 'Crear cuenta'}
+                  {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
                   {!enviando && <IconoFlechaDerecha className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />}
                 </Button>
               </form>
