@@ -126,6 +126,15 @@ export function PanelPage() {
           <Brand />
           <div className="flex items-center gap-1.5">
             {rol !== 'paciente' && (
+              <span
+                className="hidden max-w-[190px] truncate px-2 text-[11px] text-subtle lg:inline"
+                title={usuario.correo}
+                aria-label={`Cuenta: ${usuario.correo}`}
+              >
+                {usuario.correo}
+              </span>
+            )}
+            {rol !== 'paciente' && (
               <Link
                 to="/agenda"
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3"
@@ -170,7 +179,7 @@ export function PanelPage() {
             : 'Accede a los módulos disponibles para tu rol.'}
         </p>
 
-        <section className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <section className="mt-10">
           <div>
             <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-subtle">
               Módulos de {ETIQUETAS_ROL[rol].toLowerCase()}
@@ -198,44 +207,7 @@ export function PanelPage() {
             </div>
           </div>
 
-          {rol !== 'paciente' && <aside className="rounded-2xl border border-border bg-surface p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-subtle">Tu cuenta</div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-[10px] font-medium text-muted">
-                <span className="size-1.5 rounded-full bg-success" />
-                Activa
-              </span>
-            </div>
-
-            <dl className="mt-4 space-y-3">
-              <div className="flex items-start justify-between gap-4">
-                <dt className="text-[12px] text-muted">Correo</dt>
-                <dd className="max-w-[190px] break-all text-right text-[12px] font-medium text-foreground">{usuario.correo}</dd>
-              </div>
-              <div className="flex items-start justify-between gap-4">
-                <dt className="text-[12px] text-muted">Rol</dt>
-                <dd className="text-right text-[12px] font-medium text-foreground">{ETIQUETAS_ROL[rol]}</dd>
-              </div>
-              {usuario.paciente && (
-                <>
-                  <div className="flex items-start justify-between gap-4">
-                    <dt className="text-[12px] text-muted">Nombre</dt>
-                    <dd className="max-w-[190px] text-right text-[12px] font-medium text-foreground">{usuario.paciente.nombreCompleto || usuario.paciente.nombre}</dd>
-                  </div>
-                  <div className="flex items-start justify-between gap-4">
-                    <dt className="text-[12px] text-muted">Celular</dt>
-                    <dd className="text-right text-[12px] font-medium text-foreground">{usuario.paciente.celular}</dd>
-                  </div>
-                </>
-              )}
-            </dl>
-          </aside>}
         </section>
-
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-6 text-[11px] text-subtle">
-          <span>© 2026 Smile Haven Dental</span>
-          <span>Santa Cruz, Bolivia</span>
-        </footer>
       </main>
     </div>
   );

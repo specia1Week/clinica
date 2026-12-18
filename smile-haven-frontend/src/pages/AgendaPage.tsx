@@ -610,15 +610,6 @@ export function AgendaPage() {
             ))}
           </div>
         )}
-
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 text-[11px] text-subtle">
-          <span>© 2026 Smile Haven Dental</span>
-          <span>
-            {agenda
-              ? `${citasFiltradas.length} de ${agenda.citas.length} citas visibles`
-              : 'Santa Cruz, Bolivia'}
-          </span>
-        </footer>
       </main>
 
       {citaSeleccionada && (

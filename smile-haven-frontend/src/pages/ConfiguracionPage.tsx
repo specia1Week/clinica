@@ -214,11 +214,6 @@ export function ConfiguracionPage() {
             )}
           </div>
         </section>
-
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 text-[11px] text-subtle">
-          <span>© 2026 Smile Haven Dental</span>
-          <span>Santa Cruz, Bolivia</span>
-        </footer>
       </main>
     </div>
   );

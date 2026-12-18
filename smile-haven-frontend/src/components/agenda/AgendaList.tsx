@@ -47,7 +47,10 @@ export function AgendaList({ citas, onSeleccionar }: Props) {
                 {cita.tratamiento.nombre}<span className="text-subtle"> · {cita.profesional.nombre}</span>
               </span>
               <div className="mt-2">
-                <ContactoPaciente celular={cita.paciente.celular} />
+                <ContactoPaciente
+                  celular={cita.paciente.celular}
+                  nombre={cita.paciente.nombreCompleto ?? cita.paciente.nombre}
+                />
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">

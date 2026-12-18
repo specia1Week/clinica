@@ -9,9 +9,9 @@ import {
   IconoCalendario,
   IconoRefrescar,
   IconoSalir,
-  IconoTelefono,
   IconoUsuario,
 } from '../components/icons';
+import { ContactoPaciente } from '../components/agenda/ContactoPaciente';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
@@ -244,18 +244,11 @@ export function PacientesPage() {
                     <p className="truncate text-[13px] font-semibold text-foreground">
                       {paciente.nombreCompleto ?? paciente.nombre}
                     </p>
-                    <p className="mt-0.5 truncate text-[11.5px] text-muted">
-                      {paciente.celular}
-                    </p>
                   </div>
-                  <a
-                    href={`tel:${paciente.celular}`}
-                    aria-label={`Llamar a ${paciente.nombreCompleto ?? paciente.nombre}`}
-                    className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-border px-3 text-[11.5px] font-medium text-muted transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <IconoTelefono className="size-3.5" />
-                    <span className="hidden sm:inline">Llamar</span>
-                  </a>
+                  <ContactoPaciente
+                    celular={paciente.celular}
+                    nombre={paciente.nombreCompleto ?? paciente.nombre}
+                  />
                 </li>
               ))}
             </ul>
@@ -274,11 +267,6 @@ export function PacientesPage() {
             Ir a agenda
           </Link>
         </div>
-
-        <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5 text-[11px] text-subtle">
-          <span>© 2026 Smile Haven Dental</span>
-          <span>Santa Cruz, Bolivia</span>
-        </footer>
       </main>
     </div>
   );

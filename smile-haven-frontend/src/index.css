@@ -18,10 +18,10 @@
   --border: #e1e6e4;
   --border-strong: #cfd7d4;
 
-  --primary: #0f6b60;
-  --primary-hover: #0b594f;
+  --primary: #5f8f7b;
+  --primary-hover: #4e7967;
   --primary-foreground: #ffffff;
-  --ring: #0f6b60;
+  --ring: #5f8f7b;
 
   --danger: #b42318;
   --danger-bg: #fff4f3;
@@ -41,10 +41,10 @@
   --border: #1f2623;
   --border-strong: #2b3330;
 
-  --primary: #8fe3d3;
-  --primary-hover: #a8ecdf;
-  --primary-foreground: #05201b;
-  --ring: #8fe3d3;
+  --primary: #7faf9b;
+  --primary-hover: #6d9d89;
+  --primary-foreground: #101814;
+  --ring: #7faf9b;
 
   --danger: #fda29b;
   --danger-bg: #21100f;

@@ -248,7 +248,10 @@ export function CitaDrawer({ cita, onCerrar, onActualizada, rol }: Props) {
             </div>
           </div>
           <div className="mt-3 border-t border-border pt-3">
-            <ContactoPaciente celular={cita.paciente.celular} />
+            <ContactoPaciente
+              celular={cita.paciente.celular}
+              nombre={cita.paciente.nombreCompleto ?? cita.paciente.nombre}
+            />
           </div>
         </div>
 

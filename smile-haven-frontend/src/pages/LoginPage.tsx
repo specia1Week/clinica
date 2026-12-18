@@ -25,7 +25,7 @@ const ENFOQUE_INICIAL =
 function Beneficio({ icono, titulo, texto }: { icono: ReactNode; titulo: string; texto: string }) {
   return (
     <div className="flex gap-3.5">
-      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#8FE3D3]">
+      <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#7FAF9B]">
         {icono}
       </span>
       <div>
@@ -153,25 +153,18 @@ export function LoginPage() {
               </p>
             </div>
           </div>
-
-          <footer className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-subtle">
-            <span>© 2026 Smile Haven Dental</span>
-            <span className="hidden sm:inline">Sistema de gestión clínica</span>
-          </footer>
         </main>
 
         <aside className="hidden p-4 pl-0 lg:block">
           <div className="relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#07110f] p-9 text-white shadow-[0_30px_80px_-40px_rgba(0,0,0,0.7)] xl:p-10">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <div className="absolute -right-28 -top-28 size-[28rem] rounded-full opacity-50 blur-3xl" style={{ background: 'radial-gradient(circle, rgba(143,227,211,0.42) 0%, transparent 65%)' }} />
-              <div className="absolute -bottom-44 -left-24 size-[30rem] rounded-full opacity-30 blur-3xl" style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.22) 0%, transparent 65%)' }} />
             </div>
             <div className="relative flex items-center gap-2.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/45">
-              <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#8FE3D3] opacity-40" /><span className="relative inline-flex size-2 rounded-full bg-[#8FE3D3]" /></span>
+              <span className="relative flex size-2"><span className="inline-flex size-2 rounded-full bg-[#7FAF9B]" /></span>
               Clínica dental · Santa Cruz
             </div>
             <div className="relative mt-auto pt-16">
-              <h2 className="max-w-[19ch] text-[2.3rem] font-medium leading-[1.12] tracking-[-0.04em] text-white">Una agenda más tranquila. <span className="text-[#8FE3D3]">Una sonrisa más sana.</span></h2>
+              <h2 className="max-w-[19ch] text-[2.3rem] font-medium leading-[1.12] tracking-[-0.04em] text-white">Una agenda más tranquila. <span className="text-[#7FAF9B]">Una sonrisa más sana.</span></h2>
               <p className="mt-4 max-w-[44ch] text-[13px] leading-relaxed text-white/50">Gestiona citas y atención del equipo en un solo lugar, con acceso según tu rol.</p>
             </div>
             <div className="relative mt-8 space-y-4 border-t border-white/[0.08] pt-7">
