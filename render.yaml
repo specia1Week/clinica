@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: clinica-api
+    runtime: node
+    plan: free
+    region: ohio
+    rootDir: smile-haven-backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health/live
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: JWT_ISSUER
+        value: smile-haven-api
+      - key: JWT_AUDIENCE
+        value: smile-haven-web
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: clinica
+    runtime: static
+    rootDir: smile-haven-frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
