@@ -1,0 +1,1072 @@
+[
+  {
+    "id": "dropConstraint.Cita.Cita_horarioId_fkey",
+    "label": "Drop constraint \"Cita_horarioId_fkey\" on \"Cita\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Cita_horarioId_fkey",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Cita_horarioId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_horarioId_fkey",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Cita_horarioId_fkey\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Cita_horarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\" DROP CONSTRAINT \"Cita_horarioId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Cita_horarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_horarioId_fkey",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Cita_horarioId_fkey\" on \"Cita\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CitaBloque",
+    "label": "Create table \"CitaBloque\"",
+    "summary": "Creates table \"CitaBloque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CitaBloque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CitaBloque\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CitaBloque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CitaBloque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CitaBloque\"",
+        "sql": "CREATE TABLE \"public\".\"CitaBloque\" (\n  \"activo\" bool DEFAULT true NOT NULL,\n  \"citaId\" text NOT NULL,\n  \"inicio\" timestamptz(3) NOT NULL,\n  \"profesionalId\" text NOT NULL,\n  PRIMARY KEY (\"citaId\", \"inicio\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CitaBloque\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CitaBloque\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CitaBloque\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Cita.duracionMin",
+    "label": "Add column \"duracionMin\" to \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "duracionMin",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"duracionMin\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "duracionMin"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"duracionMin\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"duracionMin\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\" ADD COLUMN \"duracionMin\" int4 DEFAULT 45 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"duracionMin\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "duracionMin"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"duracionMin\" on \"Cita\""
+        }
+      },
+      {
+        "description": "verify column \"duracionMin\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "duracionMin",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"duracionMin\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "duracionMin",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Cita.inicioEn",
+    "label": "Add column inicioEn to Cita",
+    "summary": "Adds column inicioEn to table Cita",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "inicioEn",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"inicioEn\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "inicioEn"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"inicioEn\" on \"Cita\""
+        }
+      },
+      {
+        "description": "ensure table \"Cita\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Cita\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Cita",
+            "column": "inicioEn",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"inicioEn\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\" ADD COLUMN \"inicioEn\" timestamptz(3) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"inicioEn\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "inicioEn"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"inicioEn\" on \"Cita\""
+        }
+      },
+      {
+        "description": "verify column \"inicioEn\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "inicioEn",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"inicioEn\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "inicioEn",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Cita.profesionalId",
+    "label": "Add column profesionalId to Cita",
+    "summary": "Adds column profesionalId to table Cita",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "profesionalId",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"profesionalId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "profesionalId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"profesionalId\" on \"Cita\""
+        }
+      },
+      {
+        "description": "ensure table \"Cita\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Cita\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Cita",
+            "column": "profesionalId",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"profesionalId\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\" ADD COLUMN \"profesionalId\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"profesionalId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "profesionalId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"profesionalId\" on \"Cita\""
+        }
+      },
+      {
+        "description": "verify column \"profesionalId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "profesionalId",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"profesionalId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Cita",
+          "profesionalId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Cita.cita_duracion_valida_b329d458",
+    "label": "Add check constraint \"cita_duracion_valida_b329d458\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "cita_duracion_valida_b329d458",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cita_duracion_valida_b329d458\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cita_duracion_valida_b329d458",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cita_duracion_valida_b329d458\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"cita_duracion_valida_b329d458\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\" ADD CONSTRAINT \"cita_duracion_valida_b329d458\" CHECK (\"duracionMin\" >= 15 AND \"duracionMin\" <= 240 AND \"duracionMin\" % 15 = 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"cita_duracion_valida_b329d458\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "cita_duracion_valida_b329d458",
+          "public",
+          "\"public\".\"Cita\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Cita.Cita_id_profesionalId_key",
+    "label": "Add unique constraint on \"Cita\" (id, profesionalId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Cita_id_profesionalId_key",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Cita_id_profesionalId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_id_profesionalId_key",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Cita_id_profesionalId_key\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Cita_id_profesionalId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\" ADD CONSTRAINT \"Cita_id_profesionalId_key\" UNIQUE (\"id\", \"profesionalId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Cita_id_profesionalId_key\" exists on (id, profesionalId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Cita_id_profesionalId_key",
+          "public",
+          "\"public\".\"Cita\"",
+          "u",
+          "[\"id\",\"profesionalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Horario.Horario_id_profesionalId_horaInicio_key",
+    "label": "Add unique constraint on \"Horario\" (id, profesionalId, horaInicio)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Horario_id_profesionalId_horaInicio_key",
+        "table": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Horario_id_profesionalId_horaInicio_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Horario_id_profesionalId_horaInicio_key",
+          "public",
+          "\"public\".\"Horario\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Horario_id_profesionalId_horaInicio_key\" on \"Horario\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Horario_id_profesionalId_horaInicio_key\"",
+        "sql": "ALTER TABLE \"public\".\"Horario\" ADD CONSTRAINT \"Horario_id_profesionalId_horaInicio_key\" UNIQUE (\"id\", \"profesionalId\", \"horaInicio\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Horario_id_profesionalId_horaInicio_key\" exists on (id, profesionalId, horaInicio)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Horario_id_profesionalId_horaInicio_key",
+          "public",
+          "\"public\".\"Horario\"",
+          "u",
+          "[\"id\",\"profesionalId\",\"horaInicio\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Cita.Cita_horarioId_profesionalId_inicioEn_idx_f20df000",
+    "label": "Create index \"Cita_horarioId_profesionalId_inicioEn_idx_f20df000\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Cita_horarioId_profesionalId_inicioEn_idx_f20df000",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Cita_horarioId_profesionalId_inicioEn_idx_f20df000\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_horarioId_profesionalId_inicioEn_idx_f20df000\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Cita_horarioId_profesionalId_inicioEn_idx_f20df000\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Cita_horarioId_profesionalId_inicioEn_idx_f20df000\"",
+        "sql": "CREATE INDEX \"Cita_horarioId_profesionalId_inicioEn_idx_f20df000\" ON \"public\".\"Cita\" (\"horarioId\", \"profesionalId\", \"inicioEn\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Cita_horarioId_profesionalId_inicioEn_idx_f20df000\" exists on \"Cita\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_horarioId_profesionalId_inicioEn_idx_f20df000\"",
+          "i",
+          "I",
+          "\"public\".\"Cita\"",
+          "btree",
+          "[\"horarioId\",\"profesionalId\",\"inicioEn\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Cita.Cita_inicioEn_idx_703d5667",
+    "label": "Create index \"Cita_inicioEn_idx_703d5667\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Cita_inicioEn_idx_703d5667",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Cita_inicioEn_idx_703d5667\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_inicioEn_idx_703d5667\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Cita_inicioEn_idx_703d5667\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Cita_inicioEn_idx_703d5667\"",
+        "sql": "CREATE INDEX \"Cita_inicioEn_idx_703d5667\" ON \"public\".\"Cita\" (\"inicioEn\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Cita_inicioEn_idx_703d5667\" exists on \"Cita\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_inicioEn_idx_703d5667\"",
+          "i",
+          "I",
+          "\"public\".\"Cita\"",
+          "btree",
+          "[\"inicioEn\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Cita.Cita_profesionalId_idx_33fada25",
+    "label": "Create index \"Cita_profesionalId_idx_33fada25\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Cita_profesionalId_idx_33fada25",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Cita_profesionalId_idx_33fada25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_profesionalId_idx_33fada25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Cita_profesionalId_idx_33fada25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Cita_profesionalId_idx_33fada25\"",
+        "sql": "CREATE INDEX \"Cita_profesionalId_idx_33fada25\" ON \"public\".\"Cita\" (\"profesionalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Cita_profesionalId_idx_33fada25\" exists on \"Cita\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_profesionalId_idx_33fada25\"",
+          "i",
+          "I",
+          "\"public\".\"Cita\"",
+          "btree",
+          "[\"profesionalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Cita.Cita_profesionalId_inicioEn_idx_663bf311",
+    "label": "Create index \"Cita_profesionalId_inicioEn_idx_663bf311\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Cita_profesionalId_inicioEn_idx_663bf311",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Cita_profesionalId_inicioEn_idx_663bf311\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_profesionalId_inicioEn_idx_663bf311\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Cita_profesionalId_inicioEn_idx_663bf311\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Cita_profesionalId_inicioEn_idx_663bf311\"",
+        "sql": "CREATE INDEX \"Cita_profesionalId_inicioEn_idx_663bf311\" ON \"public\".\"Cita\" (\"profesionalId\", \"inicioEn\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Cita_profesionalId_inicioEn_idx_663bf311\" exists on \"Cita\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_profesionalId_inicioEn_idx_663bf311\"",
+          "i",
+          "I",
+          "\"public\".\"Cita\"",
+          "btree",
+          "[\"profesionalId\",\"inicioEn\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CitaBloque.CitaBloque_citaId_profesionalId_idx_59ad6692",
+    "label": "Create index \"CitaBloque_citaId_profesionalId_idx_59ad6692\" on \"CitaBloque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CitaBloque_citaId_profesionalId_idx_59ad6692",
+        "table": "CitaBloque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CitaBloque_citaId_profesionalId_idx_59ad6692\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CitaBloque_citaId_profesionalId_idx_59ad6692\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CitaBloque_citaId_profesionalId_idx_59ad6692\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CitaBloque_citaId_profesionalId_idx_59ad6692\"",
+        "sql": "CREATE INDEX \"CitaBloque_citaId_profesionalId_idx_59ad6692\" ON \"public\".\"CitaBloque\" (\"citaId\", \"profesionalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CitaBloque_citaId_profesionalId_idx_59ad6692\" exists on \"CitaBloque\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CitaBloque_citaId_profesionalId_idx_59ad6692\"",
+          "i",
+          "I",
+          "\"public\".\"CitaBloque\"",
+          "btree",
+          "[\"citaId\",\"profesionalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CitaBloque.CitaBloque_inicio_idx_01dc9c11",
+    "label": "Create index \"CitaBloque_inicio_idx_01dc9c11\" on \"CitaBloque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CitaBloque_inicio_idx_01dc9c11",
+        "table": "CitaBloque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CitaBloque_inicio_idx_01dc9c11\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CitaBloque_inicio_idx_01dc9c11\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CitaBloque_inicio_idx_01dc9c11\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CitaBloque_inicio_idx_01dc9c11\"",
+        "sql": "CREATE INDEX \"CitaBloque_inicio_idx_01dc9c11\" ON \"public\".\"CitaBloque\" (\"inicio\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CitaBloque_inicio_idx_01dc9c11\" exists on \"CitaBloque\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CitaBloque_inicio_idx_01dc9c11\"",
+          "i",
+          "I",
+          "\"public\".\"CitaBloque\"",
+          "btree",
+          "[\"inicio\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CitaBloque.CitaBloque_profesionalId_idx_33fada25",
+    "label": "Create index \"CitaBloque_profesionalId_idx_33fada25\" on \"CitaBloque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "CitaBloque_profesionalId_idx_33fada25",
+        "table": "CitaBloque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CitaBloque_profesionalId_idx_33fada25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CitaBloque_profesionalId_idx_33fada25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CitaBloque_profesionalId_idx_33fada25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CitaBloque_profesionalId_idx_33fada25\"",
+        "sql": "CREATE INDEX \"CitaBloque_profesionalId_idx_33fada25\" ON \"public\".\"CitaBloque\" (\"profesionalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CitaBloque_profesionalId_idx_33fada25\" exists on \"CitaBloque\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"CitaBloque_profesionalId_idx_33fada25\"",
+          "i",
+          "I",
+          "\"public\".\"CitaBloque\"",
+          "btree",
+          "[\"profesionalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CitaBloque.cita_bloque_activo_unique_4d644d78",
+    "label": "Create index \"cita_bloque_activo_unique_4d644d78\" on \"CitaBloque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "cita_bloque_activo_unique_4d644d78",
+        "table": "CitaBloque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cita_bloque_activo_unique_4d644d78\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cita_bloque_activo_unique_4d644d78\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"cita_bloque_activo_unique_4d644d78\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cita_bloque_activo_unique_4d644d78\"",
+        "sql": "CREATE UNIQUE INDEX \"cita_bloque_activo_unique_4d644d78\" ON \"public\".\"CitaBloque\" (\"profesionalId\", \"inicio\") WHERE (activo)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cita_bloque_activo_unique_4d644d78\" exists on \"CitaBloque\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"cita_bloque_activo_unique_4d644d78\"",
+          "i",
+          "I",
+          "\"public\".\"CitaBloque\"",
+          "btree",
+          "[\"profesionalId\",\"inicio\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Cita.Cita_horarioId_profesionalId_inicioEn_fkey",
+    "label": "Add foreign key \"Cita_horarioId_profesionalId_inicioEn_fkey\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Cita_horarioId_profesionalId_inicioEn_fkey",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Cita_horarioId_profesionalId_inicioEn_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_horarioId_profesionalId_inicioEn_fkey",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Cita_horarioId_profesionalId_inicioEn_fkey\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Cita_horarioId_profesionalId_inicioEn_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\"\nADD CONSTRAINT \"Cita_horarioId_profesionalId_inicioEn_fkey\"\nFOREIGN KEY (\"horarioId\", \"profesionalId\", \"inicioEn\")\nREFERENCES \"public\".\"Horario\" (\"id\", \"profesionalId\", \"horaInicio\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Cita_horarioId_profesionalId_inicioEn_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Cita_horarioId_profesionalId_inicioEn_fkey",
+          "public",
+          "\"public\".\"Cita\"",
+          "f",
+          "[\"horarioId\",\"profesionalId\",\"inicioEn\"]",
+          "\"public\".\"Horario\"",
+          "[\"id\",\"profesionalId\",\"horaInicio\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Cita.Cita_profesionalId_fkey",
+    "label": "Add foreign key \"Cita_profesionalId_fkey\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Cita_profesionalId_fkey",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Cita_profesionalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_profesionalId_fkey",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Cita_profesionalId_fkey\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Cita_profesionalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\"\nADD CONSTRAINT \"Cita_profesionalId_fkey\"\nFOREIGN KEY (\"profesionalId\")\nREFERENCES \"public\".\"Profesional\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Cita_profesionalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Cita_profesionalId_fkey",
+          "public",
+          "\"public\".\"Cita\"",
+          "f",
+          "[\"profesionalId\"]",
+          "\"public\".\"Profesional\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CitaBloque.CitaBloque_citaId_profesionalId_fkey",
+    "label": "Add foreign key \"CitaBloque_citaId_profesionalId_fkey\" on \"CitaBloque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CitaBloque_citaId_profesionalId_fkey",
+        "table": "CitaBloque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CitaBloque_citaId_profesionalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CitaBloque_citaId_profesionalId_fkey",
+          "public",
+          "\"public\".\"CitaBloque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CitaBloque_citaId_profesionalId_fkey\" on \"CitaBloque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CitaBloque_citaId_profesionalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CitaBloque\"\nADD CONSTRAINT \"CitaBloque_citaId_profesionalId_fkey\"\nFOREIGN KEY (\"citaId\", \"profesionalId\")\nREFERENCES \"public\".\"Cita\" (\"id\", \"profesionalId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CitaBloque_citaId_profesionalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CitaBloque_citaId_profesionalId_fkey",
+          "public",
+          "\"public\".\"CitaBloque\"",
+          "f",
+          "[\"citaId\",\"profesionalId\"]",
+          "\"public\".\"Cita\"",
+          "[\"id\",\"profesionalId\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CitaBloque.CitaBloque_profesionalId_fkey",
+    "label": "Add foreign key \"CitaBloque_profesionalId_fkey\" on \"CitaBloque\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CitaBloque_profesionalId_fkey",
+        "table": "CitaBloque"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CitaBloque_profesionalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CitaBloque_profesionalId_fkey",
+          "public",
+          "\"public\".\"CitaBloque\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CitaBloque_profesionalId_fkey\" on \"CitaBloque\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CitaBloque_profesionalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CitaBloque\"\nADD CONSTRAINT \"CitaBloque_profesionalId_fkey\"\nFOREIGN KEY (\"profesionalId\")\nREFERENCES \"public\".\"Profesional\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CitaBloque_profesionalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CitaBloque_profesionalId_fkey",
+          "public",
+          "\"public\".\"CitaBloque\"",
+          "f",
+          "[\"profesionalId\"]",
+          "\"public\".\"Profesional\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

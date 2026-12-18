@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+coverage/
+smile-haven-backend/ops/tmp-*.ts

@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Tokens semánticos: un solo lugar para claro y oscuro.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --background: #f4f6f5;
+  --surface: #ffffff;
+  --surface-2: #f7faf8;
+  --foreground: #0c1210;
+  --muted: #566360;
+  --subtle: #6f7a76;
+  --border: #e1e6e4;
+  --border-strong: #cfd7d4;
+
+  --primary: #0f6b60;
+  --primary-hover: #0b594f;
+  --primary-foreground: #ffffff;
+  --ring: #0f6b60;
+
+  --danger: #b42318;
+  --danger-bg: #fff4f3;
+  --danger-border: #f7cdc9;
+  --success: #067647;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #080a09;
+  --surface: #0e1210;
+  --surface-2: #131816;
+  --foreground: #eef2f0;
+  --muted: #9aa5a1;
+  --subtle: #7c8783;
+  --border: #1f2623;
+  --border-strong: #2b3330;
+
+  --primary: #8fe3d3;
+  --primary-hover: #a8ecdf;
+  --primary-foreground: #05201b;
+  --ring: #8fe3d3;
+
+  --danger: #fda29b;
+  --danger-bg: #21100f;
+  --danger-border: #4a1f1b;
+  --success: #75e0a7;
+}
+
+/* `inline` hace que las utilidades usen var(--token) y reaccionen al tema. */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-success: var(--success);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+}
+
+@keyframes shd-aparecer {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .animate-aparecer {
+    animation: shd-aparecer 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-aparecer-lento {
+    animation: shd-aparecer 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .retraso-1 {
+    animation-delay: 70ms;
+  }
+
+  .retraso-2 {
+    animation-delay: 140ms;
+  }
+
+  .retraso-3 {
+    animation-delay: 210ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aparecer,
+  .animate-aparecer-lento {
+    animation: none;
+  }
+}

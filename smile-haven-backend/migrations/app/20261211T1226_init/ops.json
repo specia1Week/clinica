@@ -1,0 +1,2039 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Cita",
+    "label": "Create table \"Cita\"",
+    "summary": "Creates table \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Cita\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Cita\"",
+        "sql": "CREATE TABLE \"public\".\"Cita\" (\n  \"actualizadoEn\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"canceladaEn\" timestamptz(3),\n  \"codigo\" text NOT NULL,\n  \"confirmadaEn\" timestamptz(3),\n  \"creadoEn\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"estado\" text NOT NULL,\n  \"estadoPrevio\" text,\n  \"horarioId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"pacienteId\" text NOT NULL,\n  \"recordatorioEnviadoEn\" timestamptz(3),\n  \"tratamientoId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Cita_estadoPrevio_check_78de898b\" CHECK (\"estadoPrevio\" IN ('por_confirmar', 'confirmada', 'atendiendo', 'completada', 'cancelada')),\n  CONSTRAINT \"Cita_estado_check_919da091\" CHECK (\"estado\" IN ('por_confirmar', 'confirmada', 'atendiendo', 'completada', 'cancelada')),\n  CONSTRAINT \"cita_codigo_formato_bd956f2e\" CHECK (codigo ~ '^SHD-[A-Z0-9]{4}$')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Cita\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Cita\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Cita\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ClaveIdempotencia",
+    "label": "Create table \"ClaveIdempotencia\"",
+    "summary": "Creates table \"ClaveIdempotencia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ClaveIdempotencia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ClaveIdempotencia\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ClaveIdempotencia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ClaveIdempotencia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ClaveIdempotencia\"",
+        "sql": "CREATE TABLE \"public\".\"ClaveIdempotencia\" (\n  \"clave\" text NOT NULL,\n  \"creadaEn\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"estadoHttp\" int4 NOT NULL,\n  \"expiraEn\" timestamptz(3) NOT NULL,\n  \"hashSolicitud\" text NOT NULL,\n  \"respuesta\" text NOT NULL,\n  PRIMARY KEY (\"clave\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ClaveIdempotencia\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ClaveIdempotencia\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ClaveIdempotencia\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Cuenta",
+    "label": "Create table \"Cuenta\"",
+    "summary": "Creates table \"Cuenta\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Cuenta"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Cuenta\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cuenta\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Cuenta\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Cuenta\"",
+        "sql": "CREATE TABLE \"public\".\"Cuenta\" (\n  \"contrasenaHash\" text NOT NULL,\n  \"correo\" text NOT NULL,\n  \"creadoEn\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"pacienteId\" text,\n  \"rol\" text NOT NULL,\n  \"ultimoAcceso\" timestamptz(3),\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Cuenta_rol_check_68e5350e\" CHECK (\"rol\" IN ('paciente', 'recepcion', 'profesional', 'admin'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Cuenta\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Cuenta\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Cuenta\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Dia",
+    "label": "Create table \"Dia\"",
+    "summary": "Creates table \"Dia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Dia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Dia\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Dia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Dia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Dia\"",
+        "sql": "CREATE TABLE \"public\".\"Dia\" (\n  \"esReservable\" bool DEFAULT true NOT NULL,\n  \"fecha\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Dia\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Dia\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Dia\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Horario",
+    "label": "Create table \"Horario\"",
+    "summary": "Creates table \"Horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Horario\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Horario\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Horario\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Horario\"",
+        "sql": "CREATE TABLE \"public\".\"Horario\" (\n  \"diaId\" text NOT NULL,\n  \"horaInicio\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"profesionalId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Horario\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Horario\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Horario\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Notificacion",
+    "label": "Create table \"Notificacion\"",
+    "summary": "Creates table \"Notificacion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Notificacion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Notificacion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notificacion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Notificacion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Notificacion\"",
+        "sql": "CREATE TABLE \"public\".\"Notificacion\" (\n  \"celularDestino\" text NOT NULL,\n  \"citaId\" text NOT NULL,\n  \"enviadoEn\" timestamptz(3),\n  \"estado\" text NOT NULL,\n  \"eventoId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"mensaje\" text NOT NULL,\n  \"tipo\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Notificacion_estado_check_a88ac7f9\" CHECK (\"estado\" IN ('pendiente', 'enviada', 'fallida'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Notificacion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Notificacion\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Notificacion\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Paciente",
+    "label": "Create table \"Paciente\"",
+    "summary": "Creates table \"Paciente\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Paciente"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Paciente\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Paciente\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Paciente\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Paciente\"",
+        "sql": "CREATE TABLE \"public\".\"Paciente\" (\n  \"celular\" text NOT NULL,\n  \"creadoEn\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"nombre\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"paciente_celular_bo_83d15a5c\" CHECK (celular ~ '^\\+591[67][0-9]{7}$'),\n  CONSTRAINT \"paciente_nombre_min_len_f20d937b\" CHECK (char_length(trim(nombre)) >= 3)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Paciente\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Paciente\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Paciente\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Profesional",
+    "label": "Create table \"Profesional\"",
+    "summary": "Creates table \"Profesional\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Profesional"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Profesional\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Profesional\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Profesional\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Profesional\"",
+        "sql": "CREATE TABLE \"public\".\"Profesional\" (\n  \"especialidad\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"nombre\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Profesional\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Profesional\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Profesional\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ProfesionalTratamiento",
+    "label": "Create table \"ProfesionalTratamiento\"",
+    "summary": "Creates table \"ProfesionalTratamiento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProfesionalTratamiento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProfesionalTratamiento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfesionalTratamiento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProfesionalTratamiento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProfesionalTratamiento\"",
+        "sql": "CREATE TABLE \"public\".\"ProfesionalTratamiento\" (\n  \"profesionalId\" text NOT NULL,\n  \"tratamientoId\" text NOT NULL,\n  PRIMARY KEY (\"profesionalId\", \"tratamientoId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProfesionalTratamiento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfesionalTratamiento\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProfesionalTratamiento\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.TokenRefresco",
+    "label": "Create table \"TokenRefresco\"",
+    "summary": "Creates table \"TokenRefresco\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TokenRefresco"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TokenRefresco\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TokenRefresco\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TokenRefresco\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TokenRefresco\"",
+        "sql": "CREATE TABLE \"public\".\"TokenRefresco\" (\n  \"creadoEn\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"cuentaId\" text NOT NULL,\n  \"expiraEn\" timestamptz(3) NOT NULL,\n  \"familiaExpiraEn\" timestamptz(3) NOT NULL,\n  \"familiaId\" text NOT NULL,\n  \"hash\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"revocadoEn\" timestamptz(3),\n  \"usadoEn\" timestamptz(3),\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TokenRefresco\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"TokenRefresco\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TokenRefresco\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Tratamiento",
+    "label": "Create table \"Tratamiento\"",
+    "summary": "Creates table \"Tratamiento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Tratamiento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Tratamiento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Tratamiento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Tratamiento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Tratamiento\"",
+        "sql": "CREATE TABLE \"public\".\"Tratamiento\" (\n  \"duracionMin\" int4 NOT NULL,\n  \"id\" text NOT NULL,\n  \"nombre\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"tratamiento_duracion_positiva_306814ff\" CHECK (\"duracionMin\" > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Tratamiento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Tratamiento\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Tratamiento\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.outbox_evento",
+    "label": "Create table \"outbox_evento\"",
+    "summary": "Creates table \"outbox_evento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "outbox_evento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"outbox_evento\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"outbox_evento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"outbox_evento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"outbox_evento\"",
+        "sql": "CREATE TABLE \"public\".\"outbox_evento\" (\n  \"creadoEn\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"intentos\" int4 DEFAULT 0 NOT NULL,\n  \"payload\" text NOT NULL,\n  \"procesadoEn\" timestamptz(3),\n  \"proximoIntentoEn\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"tipo\" text NOT NULL,\n  \"ultimoError\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"outbox_evento\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"outbox_evento\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"outbox_evento\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Cita.Cita_codigo_key",
+    "label": "Add unique constraint on \"Cita\" (codigo)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Cita_codigo_key",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Cita_codigo_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_codigo_key",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Cita_codigo_key\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Cita_codigo_key\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\" ADD CONSTRAINT \"Cita_codigo_key\" UNIQUE (\"codigo\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Cita_codigo_key\" exists on (codigo)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Cita_codigo_key",
+          "public",
+          "\"public\".\"Cita\"",
+          "u",
+          "[\"codigo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Cuenta.Cuenta_correo_key",
+    "label": "Add unique constraint on \"Cuenta\" (correo)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Cuenta_correo_key",
+        "table": "Cuenta"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Cuenta_correo_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cuenta_correo_key",
+          "public",
+          "\"public\".\"Cuenta\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Cuenta_correo_key\" on \"Cuenta\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Cuenta_correo_key\"",
+        "sql": "ALTER TABLE \"public\".\"Cuenta\" ADD CONSTRAINT \"Cuenta_correo_key\" UNIQUE (\"correo\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Cuenta_correo_key\" exists on (correo)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Cuenta_correo_key",
+          "public",
+          "\"public\".\"Cuenta\"",
+          "u",
+          "[\"correo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Cuenta.Cuenta_pacienteId_key",
+    "label": "Add unique constraint on \"Cuenta\" (pacienteId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Cuenta_pacienteId_key",
+        "table": "Cuenta"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Cuenta_pacienteId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cuenta_pacienteId_key",
+          "public",
+          "\"public\".\"Cuenta\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Cuenta_pacienteId_key\" on \"Cuenta\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Cuenta_pacienteId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Cuenta\" ADD CONSTRAINT \"Cuenta_pacienteId_key\" UNIQUE (\"pacienteId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Cuenta_pacienteId_key\" exists on (pacienteId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Cuenta_pacienteId_key",
+          "public",
+          "\"public\".\"Cuenta\"",
+          "u",
+          "[\"pacienteId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Dia.Dia_fecha_key",
+    "label": "Add unique constraint on \"Dia\" (fecha)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Dia_fecha_key",
+        "table": "Dia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Dia_fecha_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Dia_fecha_key",
+          "public",
+          "\"public\".\"Dia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Dia_fecha_key\" on \"Dia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Dia_fecha_key\"",
+        "sql": "ALTER TABLE \"public\".\"Dia\" ADD CONSTRAINT \"Dia_fecha_key\" UNIQUE (\"fecha\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Dia_fecha_key\" exists on (fecha)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Dia_fecha_key",
+          "public",
+          "\"public\".\"Dia\"",
+          "u",
+          "[\"fecha\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Horario.Horario_diaId_profesionalId_horaInicio_key",
+    "label": "Add unique constraint on \"Horario\" (diaId, profesionalId, horaInicio)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Horario_diaId_profesionalId_horaInicio_key",
+        "table": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Horario_diaId_profesionalId_horaInicio_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Horario_diaId_profesionalId_horaInicio_key",
+          "public",
+          "\"public\".\"Horario\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Horario_diaId_profesionalId_horaInicio_key\" on \"Horario\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Horario_diaId_profesionalId_horaInicio_key\"",
+        "sql": "ALTER TABLE \"public\".\"Horario\" ADD CONSTRAINT \"Horario_diaId_profesionalId_horaInicio_key\" UNIQUE (\"diaId\", \"profesionalId\", \"horaInicio\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Horario_diaId_profesionalId_horaInicio_key\" exists on (diaId, profesionalId, horaInicio)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Horario_diaId_profesionalId_horaInicio_key",
+          "public",
+          "\"public\".\"Horario\"",
+          "u",
+          "[\"diaId\",\"profesionalId\",\"horaInicio\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Notificacion.Notificacion_eventoId_key",
+    "label": "Add unique constraint on \"Notificacion\" (eventoId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Notificacion_eventoId_key",
+        "table": "Notificacion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Notificacion_eventoId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Notificacion_eventoId_key",
+          "public",
+          "\"public\".\"Notificacion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Notificacion_eventoId_key\" on \"Notificacion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Notificacion_eventoId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Notificacion\" ADD CONSTRAINT \"Notificacion_eventoId_key\" UNIQUE (\"eventoId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Notificacion_eventoId_key\" exists on (eventoId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Notificacion_eventoId_key",
+          "public",
+          "\"public\".\"Notificacion\"",
+          "u",
+          "[\"eventoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.TokenRefresco.TokenRefresco_hash_key",
+    "label": "Add unique constraint on \"TokenRefresco\" (hash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "TokenRefresco_hash_key",
+        "table": "TokenRefresco"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TokenRefresco_hash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TokenRefresco_hash_key",
+          "public",
+          "\"public\".\"TokenRefresco\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"TokenRefresco_hash_key\" on \"TokenRefresco\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"TokenRefresco_hash_key\"",
+        "sql": "ALTER TABLE \"public\".\"TokenRefresco\" ADD CONSTRAINT \"TokenRefresco_hash_key\" UNIQUE (\"hash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"TokenRefresco_hash_key\" exists on (hash)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "TokenRefresco_hash_key",
+          "public",
+          "\"public\".\"TokenRefresco\"",
+          "u",
+          "[\"hash\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Cita.Cita_horarioId_idx_c9e4c1b4",
+    "label": "Create index \"Cita_horarioId_idx_c9e4c1b4\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Cita_horarioId_idx_c9e4c1b4",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Cita_horarioId_idx_c9e4c1b4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_horarioId_idx_c9e4c1b4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Cita_horarioId_idx_c9e4c1b4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Cita_horarioId_idx_c9e4c1b4\"",
+        "sql": "CREATE INDEX \"Cita_horarioId_idx_c9e4c1b4\" ON \"public\".\"Cita\" (\"horarioId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Cita_horarioId_idx_c9e4c1b4\" exists on \"Cita\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_horarioId_idx_c9e4c1b4\"",
+          "i",
+          "I",
+          "\"public\".\"Cita\"",
+          "btree",
+          "[\"horarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Cita.Cita_pacienteId_idx_8734dc3f",
+    "label": "Create index \"Cita_pacienteId_idx_8734dc3f\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Cita_pacienteId_idx_8734dc3f",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Cita_pacienteId_idx_8734dc3f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_pacienteId_idx_8734dc3f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Cita_pacienteId_idx_8734dc3f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Cita_pacienteId_idx_8734dc3f\"",
+        "sql": "CREATE INDEX \"Cita_pacienteId_idx_8734dc3f\" ON \"public\".\"Cita\" (\"pacienteId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Cita_pacienteId_idx_8734dc3f\" exists on \"Cita\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_pacienteId_idx_8734dc3f\"",
+          "i",
+          "I",
+          "\"public\".\"Cita\"",
+          "btree",
+          "[\"pacienteId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Cita.Cita_tratamientoId_idx_4dc4b0f4",
+    "label": "Create index \"Cita_tratamientoId_idx_4dc4b0f4\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Cita_tratamientoId_idx_4dc4b0f4",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Cita_tratamientoId_idx_4dc4b0f4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_tratamientoId_idx_4dc4b0f4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Cita_tratamientoId_idx_4dc4b0f4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Cita_tratamientoId_idx_4dc4b0f4\"",
+        "sql": "CREATE INDEX \"Cita_tratamientoId_idx_4dc4b0f4\" ON \"public\".\"Cita\" (\"tratamientoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Cita_tratamientoId_idx_4dc4b0f4\" exists on \"Cita\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Cita_tratamientoId_idx_4dc4b0f4\"",
+          "i",
+          "I",
+          "\"public\".\"Cita\"",
+          "btree",
+          "[\"tratamientoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Cita.cita_horario_activo_unique_75b6c100",
+    "label": "Create index \"cita_horario_activo_unique_75b6c100\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "cita_horario_activo_unique_75b6c100",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"cita_horario_activo_unique_75b6c100\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cita_horario_activo_unique_75b6c100\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"cita_horario_activo_unique_75b6c100\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"cita_horario_activo_unique_75b6c100\"",
+        "sql": "CREATE UNIQUE INDEX \"cita_horario_activo_unique_75b6c100\" ON \"public\".\"Cita\" (\"horarioId\") WHERE (estado <> 'cancelada')",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"cita_horario_activo_unique_75b6c100\" exists on \"Cita\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"cita_horario_activo_unique_75b6c100\"",
+          "i",
+          "I",
+          "\"public\".\"Cita\"",
+          "btree",
+          "[\"horarioId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Horario.Horario_diaId_idx_6a12069c",
+    "label": "Create index \"Horario_diaId_idx_6a12069c\" on \"Horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Horario_diaId_idx_6a12069c",
+        "table": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Horario_diaId_idx_6a12069c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Horario_diaId_idx_6a12069c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Horario_diaId_idx_6a12069c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Horario_diaId_idx_6a12069c\"",
+        "sql": "CREATE INDEX \"Horario_diaId_idx_6a12069c\" ON \"public\".\"Horario\" (\"diaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Horario_diaId_idx_6a12069c\" exists on \"Horario\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Horario_diaId_idx_6a12069c\"",
+          "i",
+          "I",
+          "\"public\".\"Horario\"",
+          "btree",
+          "[\"diaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Horario.Horario_profesionalId_idx_33fada25",
+    "label": "Create index \"Horario_profesionalId_idx_33fada25\" on \"Horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Horario_profesionalId_idx_33fada25",
+        "table": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Horario_profesionalId_idx_33fada25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Horario_profesionalId_idx_33fada25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Horario_profesionalId_idx_33fada25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Horario_profesionalId_idx_33fada25\"",
+        "sql": "CREATE INDEX \"Horario_profesionalId_idx_33fada25\" ON \"public\".\"Horario\" (\"profesionalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Horario_profesionalId_idx_33fada25\" exists on \"Horario\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Horario_profesionalId_idx_33fada25\"",
+          "i",
+          "I",
+          "\"public\".\"Horario\"",
+          "btree",
+          "[\"profesionalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Notificacion.Notificacion_citaId_idx_27713352",
+    "label": "Create index \"Notificacion_citaId_idx_27713352\" on \"Notificacion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Notificacion_citaId_idx_27713352",
+        "table": "Notificacion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Notificacion_citaId_idx_27713352\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notificacion_citaId_idx_27713352\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Notificacion_citaId_idx_27713352\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Notificacion_citaId_idx_27713352\"",
+        "sql": "CREATE INDEX \"Notificacion_citaId_idx_27713352\" ON \"public\".\"Notificacion\" (\"citaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Notificacion_citaId_idx_27713352\" exists on \"Notificacion\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Notificacion_citaId_idx_27713352\"",
+          "i",
+          "I",
+          "\"public\".\"Notificacion\"",
+          "btree",
+          "[\"citaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfesionalTratamiento.ProfesionalTratamiento_profesionalId_idx_33fada25",
+    "label": "Create index \"ProfesionalTratamiento_profesionalId_idx_33fada25\" on \"ProfesionalTratamiento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfesionalTratamiento_profesionalId_idx_33fada25",
+        "table": "ProfesionalTratamiento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfesionalTratamiento_profesionalId_idx_33fada25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfesionalTratamiento_profesionalId_idx_33fada25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfesionalTratamiento_profesionalId_idx_33fada25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfesionalTratamiento_profesionalId_idx_33fada25\"",
+        "sql": "CREATE INDEX \"ProfesionalTratamiento_profesionalId_idx_33fada25\" ON \"public\".\"ProfesionalTratamiento\" (\"profesionalId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfesionalTratamiento_profesionalId_idx_33fada25\" exists on \"ProfesionalTratamiento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfesionalTratamiento_profesionalId_idx_33fada25\"",
+          "i",
+          "I",
+          "\"public\".\"ProfesionalTratamiento\"",
+          "btree",
+          "[\"profesionalId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfesionalTratamiento.ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4",
+    "label": "Create index \"ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4\" on \"ProfesionalTratamiento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4",
+        "table": "ProfesionalTratamiento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4\"",
+        "sql": "CREATE INDEX \"ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4\" ON \"public\".\"ProfesionalTratamiento\" (\"tratamientoId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4\" exists on \"ProfesionalTratamiento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4\"",
+          "i",
+          "I",
+          "\"public\".\"ProfesionalTratamiento\"",
+          "btree",
+          "[\"tratamientoId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TokenRefresco.TokenRefresco_cuentaId_idx_e2573e1d",
+    "label": "Create index \"TokenRefresco_cuentaId_idx_e2573e1d\" on \"TokenRefresco\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TokenRefresco_cuentaId_idx_e2573e1d",
+        "table": "TokenRefresco"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TokenRefresco_cuentaId_idx_e2573e1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TokenRefresco_cuentaId_idx_e2573e1d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TokenRefresco_cuentaId_idx_e2573e1d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TokenRefresco_cuentaId_idx_e2573e1d\"",
+        "sql": "CREATE INDEX \"TokenRefresco_cuentaId_idx_e2573e1d\" ON \"public\".\"TokenRefresco\" (\"cuentaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TokenRefresco_cuentaId_idx_e2573e1d\" exists on \"TokenRefresco\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TokenRefresco_cuentaId_idx_e2573e1d\"",
+          "i",
+          "I",
+          "\"public\".\"TokenRefresco\"",
+          "btree",
+          "[\"cuentaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TokenRefresco.TokenRefresco_familiaId_idx_1cb08255",
+    "label": "Create index \"TokenRefresco_familiaId_idx_1cb08255\" on \"TokenRefresco\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TokenRefresco_familiaId_idx_1cb08255",
+        "table": "TokenRefresco"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TokenRefresco_familiaId_idx_1cb08255\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TokenRefresco_familiaId_idx_1cb08255\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TokenRefresco_familiaId_idx_1cb08255\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TokenRefresco_familiaId_idx_1cb08255\"",
+        "sql": "CREATE INDEX \"TokenRefresco_familiaId_idx_1cb08255\" ON \"public\".\"TokenRefresco\" (\"familiaId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TokenRefresco_familiaId_idx_1cb08255\" exists on \"TokenRefresco\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TokenRefresco_familiaId_idx_1cb08255\"",
+          "i",
+          "I",
+          "\"public\".\"TokenRefresco\"",
+          "btree",
+          "[\"familiaId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.outbox_evento.outbox_pendientes_idx_898dcfa0",
+    "label": "Create index \"outbox_pendientes_idx_898dcfa0\" on \"outbox_evento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "outbox_pendientes_idx_898dcfa0",
+        "table": "outbox_evento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"outbox_pendientes_idx_898dcfa0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"outbox_pendientes_idx_898dcfa0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"outbox_pendientes_idx_898dcfa0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"outbox_pendientes_idx_898dcfa0\"",
+        "sql": "CREATE INDEX \"outbox_pendientes_idx_898dcfa0\" ON \"public\".\"outbox_evento\" (\"procesadoEn\", \"proximoIntentoEn\", \"creadoEn\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"outbox_pendientes_idx_898dcfa0\" exists on \"outbox_evento\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"outbox_pendientes_idx_898dcfa0\"",
+          "i",
+          "I",
+          "\"public\".\"outbox_evento\"",
+          "btree",
+          "[\"procesadoEn\",\"proximoIntentoEn\",\"creadoEn\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Cita.Cita_horarioId_fkey",
+    "label": "Add foreign key \"Cita_horarioId_fkey\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Cita_horarioId_fkey",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Cita_horarioId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_horarioId_fkey",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Cita_horarioId_fkey\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Cita_horarioId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\"\nADD CONSTRAINT \"Cita_horarioId_fkey\"\nFOREIGN KEY (\"horarioId\")\nREFERENCES \"public\".\"Horario\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Cita_horarioId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Cita_horarioId_fkey",
+          "public",
+          "\"public\".\"Cita\"",
+          "f",
+          "[\"horarioId\"]",
+          "\"public\".\"Horario\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Cita.Cita_pacienteId_fkey",
+    "label": "Add foreign key \"Cita_pacienteId_fkey\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Cita_pacienteId_fkey",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Cita_pacienteId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_pacienteId_fkey",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Cita_pacienteId_fkey\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Cita_pacienteId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\"\nADD CONSTRAINT \"Cita_pacienteId_fkey\"\nFOREIGN KEY (\"pacienteId\")\nREFERENCES \"public\".\"Paciente\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Cita_pacienteId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Cita_pacienteId_fkey",
+          "public",
+          "\"public\".\"Cita\"",
+          "f",
+          "[\"pacienteId\"]",
+          "\"public\".\"Paciente\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Cita.Cita_tratamientoId_fkey",
+    "label": "Add foreign key \"Cita_tratamientoId_fkey\" on \"Cita\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Cita_tratamientoId_fkey",
+        "table": "Cita"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Cita_tratamientoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cita_tratamientoId_fkey",
+          "public",
+          "\"public\".\"Cita\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Cita_tratamientoId_fkey\" on \"Cita\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Cita_tratamientoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Cita\"\nADD CONSTRAINT \"Cita_tratamientoId_fkey\"\nFOREIGN KEY (\"tratamientoId\")\nREFERENCES \"public\".\"Tratamiento\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Cita_tratamientoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Cita_tratamientoId_fkey",
+          "public",
+          "\"public\".\"Cita\"",
+          "f",
+          "[\"tratamientoId\"]",
+          "\"public\".\"Tratamiento\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Cuenta.Cuenta_pacienteId_fkey",
+    "label": "Add foreign key \"Cuenta_pacienteId_fkey\" on \"Cuenta\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Cuenta_pacienteId_fkey",
+        "table": "Cuenta"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Cuenta_pacienteId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Cuenta_pacienteId_fkey",
+          "public",
+          "\"public\".\"Cuenta\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Cuenta_pacienteId_fkey\" on \"Cuenta\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Cuenta_pacienteId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Cuenta\"\nADD CONSTRAINT \"Cuenta_pacienteId_fkey\"\nFOREIGN KEY (\"pacienteId\")\nREFERENCES \"public\".\"Paciente\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Cuenta_pacienteId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Cuenta_pacienteId_fkey",
+          "public",
+          "\"public\".\"Cuenta\"",
+          "f",
+          "[\"pacienteId\"]",
+          "\"public\".\"Paciente\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Horario.Horario_diaId_fkey",
+    "label": "Add foreign key \"Horario_diaId_fkey\" on \"Horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Horario_diaId_fkey",
+        "table": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Horario_diaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Horario_diaId_fkey",
+          "public",
+          "\"public\".\"Horario\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Horario_diaId_fkey\" on \"Horario\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Horario_diaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Horario\"\nADD CONSTRAINT \"Horario_diaId_fkey\"\nFOREIGN KEY (\"diaId\")\nREFERENCES \"public\".\"Dia\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Horario_diaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Horario_diaId_fkey",
+          "public",
+          "\"public\".\"Horario\"",
+          "f",
+          "[\"diaId\"]",
+          "\"public\".\"Dia\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Horario.Horario_profesionalId_fkey",
+    "label": "Add foreign key \"Horario_profesionalId_fkey\" on \"Horario\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Horario_profesionalId_fkey",
+        "table": "Horario"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Horario_profesionalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Horario_profesionalId_fkey",
+          "public",
+          "\"public\".\"Horario\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Horario_profesionalId_fkey\" on \"Horario\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Horario_profesionalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Horario\"\nADD CONSTRAINT \"Horario_profesionalId_fkey\"\nFOREIGN KEY (\"profesionalId\")\nREFERENCES \"public\".\"Profesional\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Horario_profesionalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Horario_profesionalId_fkey",
+          "public",
+          "\"public\".\"Horario\"",
+          "f",
+          "[\"profesionalId\"]",
+          "\"public\".\"Profesional\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Notificacion.Notificacion_citaId_fkey",
+    "label": "Add foreign key \"Notificacion_citaId_fkey\" on \"Notificacion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Notificacion_citaId_fkey",
+        "table": "Notificacion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Notificacion_citaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Notificacion_citaId_fkey",
+          "public",
+          "\"public\".\"Notificacion\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Notificacion_citaId_fkey\" on \"Notificacion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Notificacion_citaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Notificacion\"\nADD CONSTRAINT \"Notificacion_citaId_fkey\"\nFOREIGN KEY (\"citaId\")\nREFERENCES \"public\".\"Cita\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Notificacion_citaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Notificacion_citaId_fkey",
+          "public",
+          "\"public\".\"Notificacion\"",
+          "f",
+          "[\"citaId\"]",
+          "\"public\".\"Cita\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProfesionalTratamiento.ProfesionalTratamiento_profesionalId_fkey",
+    "label": "Add foreign key \"ProfesionalTratamiento_profesionalId_fkey\" on \"ProfesionalTratamiento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfesionalTratamiento_profesionalId_fkey",
+        "table": "ProfesionalTratamiento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfesionalTratamiento_profesionalId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfesionalTratamiento_profesionalId_fkey",
+          "public",
+          "\"public\".\"ProfesionalTratamiento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfesionalTratamiento_profesionalId_fkey\" on \"ProfesionalTratamiento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfesionalTratamiento_profesionalId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfesionalTratamiento\"\nADD CONSTRAINT \"ProfesionalTratamiento_profesionalId_fkey\"\nFOREIGN KEY (\"profesionalId\")\nREFERENCES \"public\".\"Profesional\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfesionalTratamiento_profesionalId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfesionalTratamiento_profesionalId_fkey",
+          "public",
+          "\"public\".\"ProfesionalTratamiento\"",
+          "f",
+          "[\"profesionalId\"]",
+          "\"public\".\"Profesional\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProfesionalTratamiento.ProfesionalTratamiento_tratamientoId_fkey",
+    "label": "Add foreign key \"ProfesionalTratamiento_tratamientoId_fkey\" on \"ProfesionalTratamiento\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfesionalTratamiento_tratamientoId_fkey",
+        "table": "ProfesionalTratamiento"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfesionalTratamiento_tratamientoId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfesionalTratamiento_tratamientoId_fkey",
+          "public",
+          "\"public\".\"ProfesionalTratamiento\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfesionalTratamiento_tratamientoId_fkey\" on \"ProfesionalTratamiento\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfesionalTratamiento_tratamientoId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfesionalTratamiento\"\nADD CONSTRAINT \"ProfesionalTratamiento_tratamientoId_fkey\"\nFOREIGN KEY (\"tratamientoId\")\nREFERENCES \"public\".\"Tratamiento\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfesionalTratamiento_tratamientoId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfesionalTratamiento_tratamientoId_fkey",
+          "public",
+          "\"public\".\"ProfesionalTratamiento\"",
+          "f",
+          "[\"tratamientoId\"]",
+          "\"public\".\"Tratamiento\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TokenRefresco.TokenRefresco_cuentaId_fkey",
+    "label": "Add foreign key \"TokenRefresco_cuentaId_fkey\" on \"TokenRefresco\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TokenRefresco_cuentaId_fkey",
+        "table": "TokenRefresco"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TokenRefresco_cuentaId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TokenRefresco_cuentaId_fkey",
+          "public",
+          "\"public\".\"TokenRefresco\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"TokenRefresco_cuentaId_fkey\" on \"TokenRefresco\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TokenRefresco_cuentaId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TokenRefresco\"\nADD CONSTRAINT \"TokenRefresco_cuentaId_fkey\"\nFOREIGN KEY (\"cuentaId\")\nREFERENCES \"public\".\"Cuenta\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TokenRefresco_cuentaId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "TokenRefresco_cuentaId_fkey",
+          "public",
+          "\"public\".\"TokenRefresco\"",
+          "f",
+          "[\"cuentaId\"]",
+          "\"public\".\"Cuenta\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

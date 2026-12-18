@@ -1,0 +1,3200 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "sql",
+  "target": "postgres",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
+  "roots": {
+    "Cita": {
+      "model": "Cita",
+      "namespace": "public"
+    },
+    "CitaBloque": {
+      "model": "CitaBloque",
+      "namespace": "public"
+    },
+    "ClaveIdempotencia": {
+      "model": "ClaveIdempotencia",
+      "namespace": "public"
+    },
+    "Cuenta": {
+      "model": "Cuenta",
+      "namespace": "public"
+    },
+    "Dia": {
+      "model": "Dia",
+      "namespace": "public"
+    },
+    "Horario": {
+      "model": "Horario",
+      "namespace": "public"
+    },
+    "Notificacion": {
+      "model": "Notificacion",
+      "namespace": "public"
+    },
+    "Paciente": {
+      "model": "Paciente",
+      "namespace": "public"
+    },
+    "Profesional": {
+      "model": "Profesional",
+      "namespace": "public"
+    },
+    "ProfesionalTratamiento": {
+      "model": "ProfesionalTratamiento",
+      "namespace": "public"
+    },
+    "TokenRefresco": {
+      "model": "TokenRefresco",
+      "namespace": "public"
+    },
+    "Tratamiento": {
+      "model": "Tratamiento",
+      "namespace": "public"
+    },
+    "outbox_evento": {
+      "model": "OutboxEvento",
+      "namespace": "public"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "public": {
+        "enum": {
+          "EstadoCita": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "por_confirmar",
+                "value": "por_confirmar"
+              },
+              {
+                "name": "confirmada",
+                "value": "confirmada"
+              },
+              {
+                "name": "atendiendo",
+                "value": "atendiendo"
+              },
+              {
+                "name": "completada",
+                "value": "completada"
+              },
+              {
+                "name": "cancelada",
+                "value": "cancelada"
+              }
+            ]
+          },
+          "EstadoNotificacion": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "pendiente",
+                "value": "pendiente"
+              },
+              {
+                "name": "enviada",
+                "value": "enviada"
+              },
+              {
+                "name": "fallida",
+                "value": "fallida"
+              }
+            ]
+          },
+          "Rol": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "paciente",
+                "value": "paciente"
+              },
+              {
+                "name": "recepcion",
+                "value": "recepcion"
+              },
+              {
+                "name": "profesional",
+                "value": "profesional"
+              },
+              {
+                "name": "admin",
+                "value": "admin"
+              }
+            ]
+          }
+        },
+        "models": {
+          "Cita": {
+            "fields": {
+              "actualizadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "atencionFinalizadaEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "atencionIniciadaEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "canceladaEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "canceladaPorCuentaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "codigo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "confirmadaEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "duracionMin": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EstadoCita",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "estadoPrevio": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EstadoCita",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "horarioId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "inicioEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "pacienteId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "profesionalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recordatorioEnviadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "tratamientoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "bloques": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "profesionalId"
+                  ],
+                  "targetFields": [
+                    "citaId",
+                    "profesionalId"
+                  ]
+                },
+                "to": {
+                  "model": "CitaBloque",
+                  "namespace": "public"
+                }
+              },
+              "horario": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "horarioId",
+                    "profesionalId",
+                    "inicioEn"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "profesionalId",
+                    "horaInicio"
+                  ]
+                },
+                "to": {
+                  "model": "Horario",
+                  "namespace": "public"
+                }
+              },
+              "notificaciones": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "citaId"
+                  ]
+                },
+                "to": {
+                  "model": "Notificacion",
+                  "namespace": "public"
+                }
+              },
+              "paciente": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "pacienteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Paciente",
+                  "namespace": "public"
+                }
+              },
+              "profesional": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profesionalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profesional",
+                  "namespace": "public"
+                }
+              },
+              "tratamiento": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tratamientoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tratamiento",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actualizadoEn": {
+                  "column": "actualizadoEn"
+                },
+                "atencionFinalizadaEn": {
+                  "column": "atencionFinalizadaEn"
+                },
+                "atencionIniciadaEn": {
+                  "column": "atencionIniciadaEn"
+                },
+                "canceladaEn": {
+                  "column": "canceladaEn"
+                },
+                "canceladaPorCuentaId": {
+                  "column": "canceladaPorCuentaId"
+                },
+                "codigo": {
+                  "column": "codigo"
+                },
+                "confirmadaEn": {
+                  "column": "confirmadaEn"
+                },
+                "creadoEn": {
+                  "column": "creadoEn"
+                },
+                "duracionMin": {
+                  "column": "duracionMin"
+                },
+                "estado": {
+                  "column": "estado"
+                },
+                "estadoPrevio": {
+                  "column": "estadoPrevio"
+                },
+                "horarioId": {
+                  "column": "horarioId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "inicioEn": {
+                  "column": "inicioEn"
+                },
+                "pacienteId": {
+                  "column": "pacienteId"
+                },
+                "profesionalId": {
+                  "column": "profesionalId"
+                },
+                "recordatorioEnviadoEn": {
+                  "column": "recordatorioEnviadoEn"
+                },
+                "tratamientoId": {
+                  "column": "tratamientoId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Cita"
+            }
+          },
+          "CitaBloque": {
+            "fields": {
+              "activo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "citaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "inicio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "profesionalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "cita": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "citaId",
+                    "profesionalId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "profesionalId"
+                  ]
+                },
+                "to": {
+                  "model": "Cita",
+                  "namespace": "public"
+                }
+              },
+              "profesional": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profesionalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profesional",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "activo": {
+                  "column": "activo"
+                },
+                "citaId": {
+                  "column": "citaId"
+                },
+                "inicio": {
+                  "column": "inicio"
+                },
+                "profesionalId": {
+                  "column": "profesionalId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CitaBloque"
+            }
+          },
+          "ClaveIdempotencia": {
+            "fields": {
+              "clave": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadaEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "estadoHttp": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiraEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "hashSolicitud": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "respuesta": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "clave": {
+                  "column": "clave"
+                },
+                "creadaEn": {
+                  "column": "creadaEn"
+                },
+                "estadoHttp": {
+                  "column": "estadoHttp"
+                },
+                "expiraEn": {
+                  "column": "expiraEn"
+                },
+                "hashSolicitud": {
+                  "column": "hashSolicitud"
+                },
+                "respuesta": {
+                  "column": "respuesta"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ClaveIdempotencia"
+            }
+          },
+          "Cuenta": {
+            "fields": {
+              "contrasenaHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "correo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "pacienteId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rol": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Rol",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "ultimoAcceso": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "paciente": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "pacienteId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Paciente",
+                  "namespace": "public"
+                }
+              },
+              "tokens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cuentaId"
+                  ]
+                },
+                "to": {
+                  "model": "TokenRefresco",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "contrasenaHash": {
+                  "column": "contrasenaHash"
+                },
+                "correo": {
+                  "column": "correo"
+                },
+                "creadoEn": {
+                  "column": "creadoEn"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "pacienteId": {
+                  "column": "pacienteId"
+                },
+                "rol": {
+                  "column": "rol"
+                },
+                "ultimoAcceso": {
+                  "column": "ultimoAcceso"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Cuenta"
+            }
+          },
+          "Dia": {
+            "fields": {
+              "esReservable": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "fecha": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "horarios": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "diaId"
+                  ]
+                },
+                "to": {
+                  "model": "Horario",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "esReservable": {
+                  "column": "esReservable"
+                },
+                "fecha": {
+                  "column": "fecha"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Dia"
+            }
+          },
+          "Horario": {
+            "fields": {
+              "diaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "horaInicio": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "profesionalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "citas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "profesionalId",
+                    "horaInicio"
+                  ],
+                  "targetFields": [
+                    "horarioId",
+                    "profesionalId",
+                    "inicioEn"
+                  ]
+                },
+                "to": {
+                  "model": "Cita",
+                  "namespace": "public"
+                }
+              },
+              "dia": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "diaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Dia",
+                  "namespace": "public"
+                }
+              },
+              "profesional": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profesionalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profesional",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "diaId": {
+                  "column": "diaId"
+                },
+                "horaInicio": {
+                  "column": "horaInicio"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "profesionalId": {
+                  "column": "profesionalId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Horario"
+            }
+          },
+          "Notificacion": {
+            "fields": {
+              "celularDestino": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "citaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "enviadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EstadoNotificacion",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "eventoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "intentos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "mensaje": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "proximoIntentoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ultimoError": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "cita": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "citaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cita",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "celularDestino": {
+                  "column": "celularDestino"
+                },
+                "citaId": {
+                  "column": "citaId"
+                },
+                "creadoEn": {
+                  "column": "creadoEn"
+                },
+                "enviadoEn": {
+                  "column": "enviadoEn"
+                },
+                "estado": {
+                  "column": "estado"
+                },
+                "eventoId": {
+                  "column": "eventoId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "intentos": {
+                  "column": "intentos"
+                },
+                "mensaje": {
+                  "column": "mensaje"
+                },
+                "proximoIntentoEn": {
+                  "column": "proximoIntentoEn"
+                },
+                "tipo": {
+                  "column": "tipo"
+                },
+                "ultimoError": {
+                  "column": "ultimoError"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Notificacion"
+            }
+          },
+          "OutboxEvento": {
+            "fields": {
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "intentos": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "payload": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "procesadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "proximoIntentoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ultimoError": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "creadoEn": {
+                  "column": "creadoEn"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "intentos": {
+                  "column": "intentos"
+                },
+                "payload": {
+                  "column": "payload"
+                },
+                "procesadoEn": {
+                  "column": "procesadoEn"
+                },
+                "proximoIntentoEn": {
+                  "column": "proximoIntentoEn"
+                },
+                "tipo": {
+                  "column": "tipo"
+                },
+                "ultimoError": {
+                  "column": "ultimoError"
+                }
+              },
+              "namespaceId": "public",
+              "table": "outbox_evento"
+            }
+          },
+          "Paciente": {
+            "fields": {
+              "apellido": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "celular": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombreBusqueda": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombreCompleto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "citas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pacienteId"
+                  ]
+                },
+                "to": {
+                  "model": "Cita",
+                  "namespace": "public"
+                }
+              },
+              "cuenta": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "pacienteId"
+                  ]
+                },
+                "to": {
+                  "model": "Cuenta",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "apellido": {
+                  "column": "apellido"
+                },
+                "celular": {
+                  "column": "celular"
+                },
+                "creadoEn": {
+                  "column": "creadoEn"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nombre": {
+                  "column": "nombre"
+                },
+                "nombreBusqueda": {
+                  "column": "nombreBusqueda"
+                },
+                "nombreCompleto": {
+                  "column": "nombreCompleto"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Paciente"
+            }
+          },
+          "Profesional": {
+            "fields": {
+              "especialidad": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "bloques": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "profesionalId"
+                  ]
+                },
+                "to": {
+                  "model": "CitaBloque",
+                  "namespace": "public"
+                }
+              },
+              "citas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "profesionalId"
+                  ]
+                },
+                "to": {
+                  "model": "Cita",
+                  "namespace": "public"
+                }
+              },
+              "horarios": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "profesionalId"
+                  ]
+                },
+                "to": {
+                  "model": "Horario",
+                  "namespace": "public"
+                }
+              },
+              "tratamientos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "profesionalId"
+                  ]
+                },
+                "to": {
+                  "model": "ProfesionalTratamiento",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "especialidad": {
+                  "column": "especialidad"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nombre": {
+                  "column": "nombre"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Profesional"
+            }
+          },
+          "ProfesionalTratamiento": {
+            "fields": {
+              "profesionalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tratamientoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "profesional": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profesionalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profesional",
+                  "namespace": "public"
+                }
+              },
+              "tratamiento": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tratamientoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tratamiento",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "profesionalId": {
+                  "column": "profesionalId"
+                },
+                "tratamientoId": {
+                  "column": "tratamientoId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProfesionalTratamiento"
+            }
+          },
+          "TokenRefresco": {
+            "fields": {
+              "creadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "cuentaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiraEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "familiaExpiraEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "familiaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "hash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revocadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "usadoEn": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "cuenta": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cuentaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cuenta",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "creadoEn": {
+                  "column": "creadoEn"
+                },
+                "cuentaId": {
+                  "column": "cuentaId"
+                },
+                "expiraEn": {
+                  "column": "expiraEn"
+                },
+                "familiaExpiraEn": {
+                  "column": "familiaExpiraEn"
+                },
+                "familiaId": {
+                  "column": "familiaId"
+                },
+                "hash": {
+                  "column": "hash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "revocadoEn": {
+                  "column": "revocadoEn"
+                },
+                "usadoEn": {
+                  "column": "usadoEn"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TokenRefresco"
+            }
+          },
+          "Tratamiento": {
+            "fields": {
+              "activo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "actualizadoEn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "actualizadoPorCuentaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "duracionMin": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nombre": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "citas": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tratamientoId"
+                  ]
+                },
+                "to": {
+                  "model": "Cita",
+                  "namespace": "public"
+                }
+              },
+              "profesionales": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tratamientoId"
+                  ]
+                },
+                "to": {
+                  "model": "ProfesionalTratamiento",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "activo": {
+                  "column": "activo"
+                },
+                "actualizadoEn": {
+                  "column": "actualizadoEn"
+                },
+                "actualizadoPorCuentaId": {
+                  "column": "actualizadoPorCuentaId"
+                },
+                "duracionMin": {
+                  "column": "duracionMin"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nombre": {
+                  "column": "nombre"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Tratamiento"
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "public": {
+        "entries": {
+          "table": {
+            "Cita": {
+              "checks": [
+                {
+                  "expression": "\"estadoPrevio\" IN ('por_confirmar', 'confirmada', 'atendiendo', 'completada', 'cancelada')",
+                  "name": "Cita_estadoPrevio_check_78de898b",
+                  "prefix": "Cita_estadoPrevio_check"
+                },
+                {
+                  "expression": "\"estado\" IN ('por_confirmar', 'confirmada', 'atendiendo', 'completada', 'cancelada')",
+                  "name": "Cita_estado_check_919da091",
+                  "prefix": "Cita_estado_check"
+                },
+                {
+                  "expression": "codigo ~ '^SHD-[A-Z0-9]{4}$'",
+                  "name": "cita_codigo_formato_bd956f2e",
+                  "prefix": "cita_codigo_formato"
+                },
+                {
+                  "expression": "\"duracionMin\" >= 15 AND \"duracionMin\" <= 240 AND \"duracionMin\" % 15 = 0",
+                  "name": "cita_duracion_valida_b329d458",
+                  "prefix": "cita_duracion_valida"
+                }
+              ],
+              "columns": {
+                "actualizadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "atencionFinalizadaEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "atencionIniciadaEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "canceladaEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "canceladaPorCuentaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "codigo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "confirmadaEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "creadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "duracionMin": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 45
+                  },
+                  "nullable": false
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EstadoCita",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "estadoPrevio": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EstadoCita",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "horarioId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "inicioEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "pacienteId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "profesionalId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "recordatorioEnviadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "tratamientoId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Cita_horarioId_profesionalId_inicioEn_idx_f20df000"
+                  },
+                  "source": {
+                    "columns": [
+                      "horarioId",
+                      "profesionalId",
+                      "inicioEn"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cita"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "profesionalId",
+                      "horaInicio"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Horario"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Cita_pacienteId_idx_8734dc3f"
+                  },
+                  "source": {
+                    "columns": [
+                      "pacienteId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cita"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Paciente"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Cita_profesionalId_idx_33fada25"
+                  },
+                  "source": {
+                    "columns": [
+                      "profesionalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cita"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Profesional"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Cita_tratamientoId_idx_4dc4b0f4"
+                  },
+                  "source": {
+                    "columns": [
+                      "tratamientoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cita"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tratamiento"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "horarioId"
+                  ],
+                  "name": "Cita_horarioId_idx_c9e4c1b4",
+                  "prefix": "Cita_horarioId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "horarioId",
+                    "profesionalId",
+                    "inicioEn"
+                  ],
+                  "name": "Cita_horarioId_profesionalId_inicioEn_idx_f20df000",
+                  "prefix": "Cita_horarioId_profesionalId_inicioEn_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "inicioEn"
+                  ],
+                  "name": "Cita_inicioEn_idx_703d5667",
+                  "prefix": "Cita_inicioEn_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "pacienteId"
+                  ],
+                  "name": "Cita_pacienteId_idx_8734dc3f",
+                  "prefix": "Cita_pacienteId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "profesionalId"
+                  ],
+                  "name": "Cita_profesionalId_idx_33fada25",
+                  "prefix": "Cita_profesionalId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "profesionalId",
+                    "inicioEn"
+                  ],
+                  "name": "Cita_profesionalId_inicioEn_idx_663bf311",
+                  "prefix": "Cita_profesionalId_inicioEn_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tratamientoId"
+                  ],
+                  "name": "Cita_tratamientoId_idx_4dc4b0f4",
+                  "prefix": "Cita_tratamientoId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "horarioId"
+                  ],
+                  "name": "cita_horario_activo_unique_75b6c100",
+                  "prefix": "cita_horario_activo_unique",
+                  "unique": true,
+                  "where": "estado <> 'cancelada'"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "codigo"
+                  ]
+                },
+                {
+                  "columns": [
+                    "id",
+                    "profesionalId"
+                  ]
+                }
+              ]
+            },
+            "CitaBloque": {
+              "columns": {
+                "activo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "citaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "inicio": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "profesionalId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CitaBloque_citaId_profesionalId_idx_59ad6692"
+                  },
+                  "source": {
+                    "columns": [
+                      "citaId",
+                      "profesionalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CitaBloque"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "profesionalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cita"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "CitaBloque_profesionalId_idx_33fada25"
+                  },
+                  "source": {
+                    "columns": [
+                      "profesionalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CitaBloque"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Profesional"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "citaId",
+                    "profesionalId"
+                  ],
+                  "name": "CitaBloque_citaId_profesionalId_idx_59ad6692",
+                  "prefix": "CitaBloque_citaId_profesionalId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "inicio"
+                  ],
+                  "name": "CitaBloque_inicio_idx_01dc9c11",
+                  "prefix": "CitaBloque_inicio_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "profesionalId"
+                  ],
+                  "name": "CitaBloque_profesionalId_idx_33fada25",
+                  "prefix": "CitaBloque_profesionalId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "profesionalId",
+                    "inicio"
+                  ],
+                  "name": "cita_bloque_activo_unique_4d644d78",
+                  "prefix": "cita_bloque_activo_unique",
+                  "unique": true,
+                  "where": "activo"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "citaId",
+                  "inicio"
+                ]
+              },
+              "uniques": []
+            },
+            "ClaveIdempotencia": {
+              "columns": {
+                "clave": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "creadaEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "estadoHttp": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "expiraEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "hashSolicitud": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "respuesta": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "clave"
+                ]
+              },
+              "uniques": []
+            },
+            "Cuenta": {
+              "checks": [
+                {
+                  "expression": "\"rol\" IN ('paciente', 'recepcion', 'profesional', 'admin')",
+                  "name": "Cuenta_rol_check_68e5350e",
+                  "prefix": "Cuenta_rol_check"
+                }
+              ],
+              "columns": {
+                "contrasenaHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "correo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "creadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "pacienteId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "rol": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Rol",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "ultimoAcceso": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "pacienteId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "pacienteId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cuenta"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Paciente"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "correo"
+                  ]
+                },
+                {
+                  "columns": [
+                    "pacienteId"
+                  ]
+                }
+              ]
+            },
+            "Dia": {
+              "columns": {
+                "esReservable": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "fecha": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "fecha"
+                  ]
+                }
+              ]
+            },
+            "Horario": {
+              "columns": {
+                "diaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "horaInicio": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "profesionalId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Horario_diaId_idx_6a12069c"
+                  },
+                  "source": {
+                    "columns": [
+                      "diaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Horario"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Dia"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Horario_profesionalId_idx_33fada25"
+                  },
+                  "source": {
+                    "columns": [
+                      "profesionalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Horario"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Profesional"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "diaId"
+                  ],
+                  "name": "Horario_diaId_idx_6a12069c",
+                  "prefix": "Horario_diaId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "profesionalId"
+                  ],
+                  "name": "Horario_profesionalId_idx_33fada25",
+                  "prefix": "Horario_profesionalId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "diaId",
+                    "profesionalId",
+                    "horaInicio"
+                  ]
+                },
+                {
+                  "columns": [
+                    "id",
+                    "profesionalId",
+                    "horaInicio"
+                  ]
+                }
+              ]
+            },
+            "Notificacion": {
+              "checks": [
+                {
+                  "expression": "\"estado\" IN ('pendiente', 'enviada', 'fallida')",
+                  "name": "Notificacion_estado_check_a88ac7f9",
+                  "prefix": "Notificacion_estado_check"
+                }
+              ],
+              "columns": {
+                "celularDestino": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "citaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "creadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "enviadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EstadoNotificacion",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "eventoId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "intentos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "mensaje": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "proximoIntentoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ultimoError": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Notificacion_citaId_idx_27713352"
+                  },
+                  "source": {
+                    "columns": [
+                      "citaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Notificacion"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cita"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "citaId",
+                    "creadoEn"
+                  ],
+                  "name": "Notificacion_citaId_creadoEn_idx_f0e8ca9f",
+                  "prefix": "Notificacion_citaId_creadoEn_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "citaId"
+                  ],
+                  "name": "Notificacion_citaId_idx_27713352",
+                  "prefix": "Notificacion_citaId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "estado",
+                    "creadoEn"
+                  ],
+                  "name": "Notificacion_estado_creadoEn_idx_75cf9596",
+                  "prefix": "Notificacion_estado_creadoEn_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "eventoId"
+                  ]
+                }
+              ]
+            },
+            "Paciente": {
+              "checks": [
+                {
+                  "expression": "char_length(trim(apellido)) <= 60",
+                  "name": "paciente_apellido_len_dda10cf2",
+                  "prefix": "paciente_apellido_len"
+                },
+                {
+                  "expression": "celular ~ '^\\+591[67][0-9]{7}$'",
+                  "name": "paciente_celular_bo_83d15a5c",
+                  "prefix": "paciente_celular_bo"
+                },
+                {
+                  "expression": "char_length(trim(nombre)) >= 2",
+                  "name": "paciente_nombre_min_len_9ee66ff5",
+                  "prefix": "paciente_nombre_min_len"
+                }
+              ],
+              "columns": {
+                "apellido": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "celular": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "creadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "nombreBusqueda": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "nombreCompleto": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "expression": "\"nombreBusqueda\"",
+                  "name": "paciente_nombre_busqueda_idx_4242b232",
+                  "prefix": "paciente_nombre_busqueda_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Profesional": {
+              "columns": {
+                "especialidad": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ProfesionalTratamiento": {
+              "columns": {
+                "profesionalId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tratamientoId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ProfesionalTratamiento_profesionalId_idx_33fada25"
+                  },
+                  "source": {
+                    "columns": [
+                      "profesionalId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProfesionalTratamiento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Profesional"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4"
+                  },
+                  "source": {
+                    "columns": [
+                      "tratamientoId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProfesionalTratamiento"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tratamiento"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "profesionalId"
+                  ],
+                  "name": "ProfesionalTratamiento_profesionalId_idx_33fada25",
+                  "prefix": "ProfesionalTratamiento_profesionalId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tratamientoId"
+                  ],
+                  "name": "ProfesionalTratamiento_tratamientoId_idx_4dc4b0f4",
+                  "prefix": "ProfesionalTratamiento_tratamientoId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "profesionalId",
+                  "tratamientoId"
+                ]
+              },
+              "uniques": []
+            },
+            "TokenRefresco": {
+              "columns": {
+                "creadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "cuentaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "expiraEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "familiaExpiraEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "familiaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "revocadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "usadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "TokenRefresco_cuentaId_idx_e2573e1d"
+                  },
+                  "source": {
+                    "columns": [
+                      "cuentaId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TokenRefresco"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cuenta"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "cuentaId"
+                  ],
+                  "name": "TokenRefresco_cuentaId_idx_e2573e1d",
+                  "prefix": "TokenRefresco_cuentaId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "familiaId"
+                  ],
+                  "name": "TokenRefresco_familiaId_idx_1cb08255",
+                  "prefix": "TokenRefresco_familiaId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "hash"
+                  ]
+                }
+              ]
+            },
+            "Tratamiento": {
+              "checks": [
+                {
+                  "expression": "\"duracionMin\" > 0",
+                  "name": "tratamiento_duracion_positiva_306814ff",
+                  "prefix": "tratamiento_duracion_positiva"
+                },
+                {
+                  "expression": "\"duracionMin\" >= 15 AND \"duracionMin\" <= 240 AND \"duracionMin\" % 15 = 0",
+                  "name": "tratamiento_duracion_valida_b329d458",
+                  "prefix": "tratamiento_duracion_valida"
+                }
+              ],
+              "columns": {
+                "activo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "actualizadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "actualizadoPorCuentaId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "duracionMin": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "nombre": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "expression": "lower(trim(\"nombre\"))",
+                  "name": "tratamiento_nombre_activo_unique_d588ec2c",
+                  "prefix": "tratamiento_nombre_activo_unique",
+                  "unique": true,
+                  "where": "activo"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "outbox_evento": {
+              "columns": {
+                "creadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "intentos": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "payload": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "procesadoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "proximoIntentoEn": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ultimoError": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "procesadoEn",
+                    "proximoIntentoEn",
+                    "creadoEn"
+                  ],
+                  "name": "outbox_pendientes_idx_898dcfa0",
+                  "prefix": "outbox_pendientes_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            }
+          },
+          "valueSet": {
+            "EstadoCita": {
+              "kind": "valueSet",
+              "values": [
+                "por_confirmar",
+                "confirmada",
+                "atendiendo",
+                "completada",
+                "cancelada"
+              ]
+            },
+            "EstadoNotificacion": {
+              "kind": "valueSet",
+              "values": [
+                "pendiente",
+                "enviada",
+                "fallida"
+              ]
+            },
+            "Rol": {
+              "kind": "valueSet",
+              "values": [
+                "paciente",
+                "recepcion",
+                "profesional",
+                "admin"
+              ]
+            }
+          }
+        },
+        "id": "public",
+        "kind": "postgres-schema"
+      }
+    },
+    "storageHash": "df22363adfeecae8839b10471558fa16ee701436bf6caeaca10bd86318a797a1"
+  },
+  "execution": {
+    "executionHash": "169c89ef79fd9605cb537fe0b0c107f9ad112eb87c1f7a27aba0f5467f853733",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Cita",
+            "field": "actualizadoEn",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Tratamiento",
+            "field": "actualizadoEn",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
+  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

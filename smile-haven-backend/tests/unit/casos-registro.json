@@ -1,0 +1,154 @@
+{
+  "celular": [
+    {
+      "nombre": "vacío",
+      "entrada": "",
+      "codigo": "REQUERIDO"
+    },
+    {
+      "nombre": "7 dígitos",
+      "entrada": "7123456",
+      "codigo": "INCOMPLETO"
+    },
+    {
+      "nombre": "8 dígitos que empiezan con 5",
+      "entrada": "51234567",
+      "codigo": "FORMATO"
+    },
+    {
+      "nombre": "con +591",
+      "entrada": "+59171234567",
+      "codigo": null
+    },
+    {
+      "nombre": "con espacios",
+      "entrada": "712 345 67",
+      "codigo": null
+    },
+    {
+      "nombre": "591 pegado",
+      "entrada": "59171234567",
+      "codigo": null
+    }
+  ],
+  "correo": [
+    {
+      "nombre": "punto justo después de @",
+      "entrada": "a2@.e.com",
+      "codigo": "FORMATO"
+    },
+    {
+      "nombre": "sin extensión",
+      "entrada": "a@b",
+      "codigo": "FORMATO"
+    },
+    {
+      "nombre": "espacios y mayúsculas",
+      "entrada": " A@B.CO ",
+      "codigo": null,
+      "normalizado": "a@b.co"
+    }
+  ],
+  "nombre": [
+    {
+      "nombre": "con números",
+      "entrada": "Juan3",
+      "codigo": "FORMATO"
+    },
+    {
+      "nombre": "con símbolos",
+      "entrada": "Juan#",
+      "codigo": "FORMATO"
+    },
+    {
+      "nombre": "de 1 carácter",
+      "entrada": "J",
+      "codigo": "LONGITUD"
+    },
+    {
+      "nombre": "de 61 caracteres",
+      "entrada": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "codigo": "LONGITUD"
+    },
+    {
+      "nombre": "apóstrofo y guión válidos",
+      "entrada": "O'Neil-Smith",
+      "codigo": null
+    },
+    {
+      "nombre": "con tilde válida",
+      "entrada": "María",
+      "codigo": null
+    }
+  ],
+  "apellido": [
+    {
+      "nombre": "con números",
+      "entrada": "Juan3",
+      "codigo": "FORMATO"
+    },
+    {
+      "nombre": "con símbolos",
+      "entrada": "Juan#",
+      "codigo": "FORMATO"
+    },
+    {
+      "nombre": "de 1 carácter",
+      "entrada": "J",
+      "codigo": "LONGITUD"
+    },
+    {
+      "nombre": "de 61 caracteres",
+      "entrada": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "codigo": "LONGITUD"
+    },
+    {
+      "nombre": "apóstrofo y guión válidos",
+      "entrada": "O'Neil-Smith",
+      "codigo": null
+    },
+    {
+      "nombre": "con tilde válida",
+      "entrada": "María",
+      "codigo": null
+    }
+  ],
+  "normalizacion": [
+    {
+      "entrada": "maría fernanda",
+      "esperado": "María Fernanda"
+    },
+    {
+      "entrada": "MARÍA DE LA PAZ",
+      "esperado": "María de la Paz"
+    },
+    {
+      "entrada": "McDonald",
+      "esperado": "McDonald"
+    },
+    {
+      "entrada": "de la Rosa",
+      "esperado": "de la Rosa"
+    }
+  ],
+  "busqueda": [
+    {
+      "partes": [
+        "María"
+      ],
+      "esperado": "maria"
+    },
+    {
+      "partes": [
+        "maria"
+      ],
+      "esperado": "maria"
+    },
+    {
+      "partes": [
+        "MARÍA"
+      ],
+      "esperado": "maria"
+    }
+  ]
+}

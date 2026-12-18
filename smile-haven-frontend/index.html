@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080a09" />
+    <meta
+      name="description"
+      content="Smile Haven Dental: acceso al sistema de gestión de citas y tratamientos."
+    />
+    <title>Acceso · Smile Haven Dental</title>
+    <script>
+      // Fija el tema antes del primer pintado para evitar el destello.
+      (function () {
+        try {
+          var guardado = localStorage.getItem('shd-tema');
+          var oscuro = guardado ? guardado === 'oscuro' : true;
+          document.documentElement.classList.toggle('dark', oscuro);
+        } catch (error) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

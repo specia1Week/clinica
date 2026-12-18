@@ -1,0 +1,403 @@
+[
+  {
+    "id": "dropCheckConstraint.Paciente.paciente_nombre_min_len_f20d937b",
+    "label": "Drop check constraint \"paciente_nombre_min_len_f20d937b\" on \"Paciente\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "paciente_nombre_min_len_f20d937b",
+        "table": "Paciente"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"paciente_nombre_min_len_f20d937b\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "paciente_nombre_min_len_f20d937b",
+          "public",
+          "\"public\".\"Paciente\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"paciente_nombre_min_len_f20d937b\" on \"Paciente\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"paciente_nombre_min_len_f20d937b\"",
+        "sql": "ALTER TABLE \"public\".\"Paciente\" DROP CONSTRAINT \"paciente_nombre_min_len_f20d937b\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"paciente_nombre_min_len_f20d937b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "paciente_nombre_min_len_f20d937b",
+          "public",
+          "\"public\".\"Paciente\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"paciente_nombre_min_len_f20d937b\" on \"Paciente\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Paciente.apellido",
+    "label": "Add column \"apellido\" to \"Paciente\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "apellido",
+        "table": "Paciente"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"apellido\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "apellido"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"apellido\" on \"Paciente\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"apellido\"",
+        "sql": "ALTER TABLE \"public\".\"Paciente\" ADD COLUMN \"apellido\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"apellido\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "apellido"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"apellido\" on \"Paciente\""
+        }
+      },
+      {
+        "description": "verify column \"apellido\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "apellido",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"apellido\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "apellido",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Paciente.nombreBusqueda",
+    "label": "Add column \"nombreBusqueda\" to \"Paciente\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "nombreBusqueda",
+        "table": "Paciente"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nombreBusqueda\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "nombreBusqueda"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"nombreBusqueda\" on \"Paciente\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"nombreBusqueda\"",
+        "sql": "ALTER TABLE \"public\".\"Paciente\" ADD COLUMN \"nombreBusqueda\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nombreBusqueda\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "nombreBusqueda"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nombreBusqueda\" on \"Paciente\""
+        }
+      },
+      {
+        "description": "verify column \"nombreBusqueda\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "nombreBusqueda",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"nombreBusqueda\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "nombreBusqueda",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Paciente.nombreCompleto",
+    "label": "Add column \"nombreCompleto\" to \"Paciente\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "nombreCompleto",
+        "table": "Paciente"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nombreCompleto\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "nombreCompleto"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"nombreCompleto\" on \"Paciente\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"nombreCompleto\"",
+        "sql": "ALTER TABLE \"public\".\"Paciente\" ADD COLUMN \"nombreCompleto\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nombreCompleto\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "nombreCompleto"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nombreCompleto\" on \"Paciente\""
+        }
+      },
+      {
+        "description": "verify column \"nombreCompleto\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "nombreCompleto",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"nombreCompleto\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Paciente",
+          "nombreCompleto",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Paciente.paciente_apellido_len_dda10cf2",
+    "label": "Add check constraint \"paciente_apellido_len_dda10cf2\" on \"Paciente\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "paciente_apellido_len_dda10cf2",
+        "table": "Paciente"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"paciente_apellido_len_dda10cf2\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "paciente_apellido_len_dda10cf2",
+          "public",
+          "\"public\".\"Paciente\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"paciente_apellido_len_dda10cf2\" on \"Paciente\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"paciente_apellido_len_dda10cf2\"",
+        "sql": "ALTER TABLE \"public\".\"Paciente\" ADD CONSTRAINT \"paciente_apellido_len_dda10cf2\" CHECK (char_length(trim(apellido)) <= 60)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"paciente_apellido_len_dda10cf2\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "paciente_apellido_len_dda10cf2",
+          "public",
+          "\"public\".\"Paciente\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Paciente.paciente_nombre_min_len_9ee66ff5",
+    "label": "Add check constraint \"paciente_nombre_min_len_9ee66ff5\" on \"Paciente\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "paciente_nombre_min_len_9ee66ff5",
+        "table": "Paciente"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"paciente_nombre_min_len_9ee66ff5\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "paciente_nombre_min_len_9ee66ff5",
+          "public",
+          "\"public\".\"Paciente\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"paciente_nombre_min_len_9ee66ff5\" on \"Paciente\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"paciente_nombre_min_len_9ee66ff5\"",
+        "sql": "ALTER TABLE \"public\".\"Paciente\" ADD CONSTRAINT \"paciente_nombre_min_len_9ee66ff5\" CHECK (char_length(trim(nombre)) >= 2)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"paciente_nombre_min_len_9ee66ff5\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "paciente_nombre_min_len_9ee66ff5",
+          "public",
+          "\"public\".\"Paciente\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Paciente.paciente_nombre_busqueda_idx_4242b232",
+    "label": "Create index \"paciente_nombre_busqueda_idx_4242b232\" on \"Paciente\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "paciente_nombre_busqueda_idx_4242b232",
+        "table": "Paciente"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"paciente_nombre_busqueda_idx_4242b232\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"paciente_nombre_busqueda_idx_4242b232\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"paciente_nombre_busqueda_idx_4242b232\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"paciente_nombre_busqueda_idx_4242b232\"",
+        "sql": "CREATE INDEX \"paciente_nombre_busqueda_idx_4242b232\" ON \"public\".\"Paciente\" (\"nombreBusqueda\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"paciente_nombre_busqueda_idx_4242b232\" exists on \"Paciente\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"paciente_nombre_busqueda_idx_4242b232\"",
+          "i",
+          "I",
+          "\"public\".\"Paciente\"",
+          "btree"
+        ]
+      }
+    ]
+  }
+]

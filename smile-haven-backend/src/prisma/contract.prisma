@@ -1,0 +1,233 @@
+// use prisma-8
+//
+// Contrato de datos de Smile Haven Dental.
+// Validado con:
+//   npx prisma contract emit
+//   npx prisma migration plan
+
+enum Rol {
+  @@type("pg/text@1")
+  paciente    = "paciente"
+  recepcion   = "recepcion"
+  profesional = "profesional"
+  admin       = "admin"
+}
+
+enum EstadoCita {
+  @@type("pg/text@1")
+  por_confirmar = "por_confirmar"
+  confirmada    = "confirmada"
+  atendiendo    = "atendiendo"
+  completada    = "completada"
+  cancelada     = "cancelada"
+}
+
+enum EstadoNotificacion {
+  @@type("pg/text@1")
+  pendiente = "pendiente"
+  enviada   = "enviada"
+  fallida   = "fallida"
+}
+
+model Paciente {
+  id             String   @id
+  nombre         String
+  apellido       String   @default("")
+  nombreCompleto String   @default("")
+  nombreBusqueda String   @default("")
+  celular        String
+  creadoEn       DateTime @default(now())
+  cuenta         Cuenta?
+  citas          Cita[]
+
+  @@check(expression: sql`char_length(trim(nombre)) >= 2`, name: "paciente_nombre_min_len")
+  @@check(expression: sql`char_length(trim(apellido)) <= 60`, name: "paciente_apellido_len")
+  @@check(expression: sql`celular ~ '^\+591[67][0-9]{7}$'`, name: "paciente_celular_bo")
+  @@index(expression: sql`"nombreBusqueda"`, name: "paciente_nombre_busqueda_idx")
+}
+
+model Cuenta {
+  id             String          @id
+  pacienteId     String?         @unique
+  paciente       Paciente?       @relation(fields: [pacienteId], references: [id])
+  correo         String          @unique
+  contrasenaHash String
+  rol            Rol
+  ultimoAcceso   DateTime?
+  creadoEn       DateTime        @default(now())
+  tokens         TokenRefresco[]
+}
+
+model TokenRefresco {
+  id              String    @id
+  cuentaId        String
+  cuenta          Cuenta    @relation(fields: [cuentaId], references: [id])
+  familiaId       String
+  hash            String    @unique
+  creadoEn        DateTime  @default(now())
+  expiraEn        DateTime
+  familiaExpiraEn DateTime
+  usadoEn         DateTime?
+  revocadoEn      DateTime?
+
+  @@index([cuentaId])
+  @@index([familiaId])
+}
+
+model Tratamiento {
+  id                     String                   @id
+  nombre                 String
+  duracionMin            Int
+  activo                 Boolean                  @default(true)
+  actualizadoEn          DateTime                 @default(now()) @onCreate(now()) @onUpdate(now())
+  actualizadoPorCuentaId String?
+  citas                  Cita[]
+  profesionales          ProfesionalTratamiento[]
+
+  @@check(expression: sql`"duracionMin" > 0`, name: "tratamiento_duracion_positiva")
+  @@check(
+    expression: sql`"duracionMin" >= 15 AND "duracionMin" <= 240 AND "duracionMin" % 15 = 0`,
+    name: "tratamiento_duracion_valida"
+  )
+  @@index(
+    expression: sql`lower(trim("nombre"))`,
+    unique: true,
+    where: sql`activo`,
+    name: "tratamiento_nombre_activo_unique"
+  )
+}
+
+model Profesional {
+  id           String                   @id
+  nombre       String
+  especialidad String
+  horarios     Horario[]
+  citas        Cita[]
+  bloques      CitaBloque[]
+  tratamientos ProfesionalTratamiento[]
+}
+
+model ProfesionalTratamiento {
+  profesionalId String
+  tratamientoId String
+  profesional   Profesional @relation(fields: [profesionalId], references: [id])
+  tratamiento   Tratamiento @relation(fields: [tratamientoId], references: [id])
+
+  @@id([profesionalId, tratamientoId])
+}
+
+model Dia {
+  id           String    @id
+  fecha        DateTime  @unique
+  esReservable Boolean   @default(true)
+  horarios     Horario[]
+}
+
+model Horario {
+  id            String      @id
+  diaId         String
+  profesionalId String
+  horaInicio    DateTime
+  dia           Dia         @relation(fields: [diaId], references: [id])
+  profesional   Profesional @relation(fields: [profesionalId], references: [id])
+  citas         Cita[]
+
+  @@unique([diaId, profesionalId, horaInicio])
+  @@unique([id, profesionalId, horaInicio])
+  @@index([profesionalId])
+}
+
+model Cita {
+  id                     String         @id
+  codigo                 String         @unique
+  pacienteId             String
+  tratamientoId          String
+  horarioId              String
+  profesionalId          String
+  inicioEn               DateTime
+  duracionMin            Int            @default(45)
+  estado                 EstadoCita
+  estadoPrevio           EstadoCita?
+  canceladaEn            DateTime?
+  canceladaPorCuentaId   String?
+  confirmadaEn           DateTime?
+  atencionIniciadaEn     DateTime?
+  atencionFinalizadaEn   DateTime?
+  recordatorioEnviadoEn  DateTime?
+  creadoEn               DateTime       @default(now())
+  actualizadoEn          DateTime       @default(now()) @onCreate(now()) @onUpdate(now())
+  paciente               Paciente       @relation(fields: [pacienteId], references: [id])
+  tratamiento            Tratamiento    @relation(fields: [tratamientoId], references: [id])
+  profesional            Profesional    @relation(fields: [profesionalId], references: [id])
+  horario                Horario        @relation(fields: [horarioId, profesionalId, inicioEn], references: [id, profesionalId, horaInicio])
+  bloques                CitaBloque[]
+  notificaciones         Notificacion[]
+
+  @@index([pacienteId])
+  @@index([horarioId])
+  @@index([profesionalId, inicioEn])
+  @@index([inicioEn])
+  @@unique([id, profesionalId])
+  @@index([horarioId], unique: true, where: sql`estado <> 'cancelada'`, name: "cita_horario_activo_unique")
+  @@check(expression: sql`codigo ~ '^SHD-[A-Z0-9]{4}$'`, name: "cita_codigo_formato")
+  @@check(
+    expression: sql`"duracionMin" >= 15 AND "duracionMin" <= 240 AND "duracionMin" % 15 = 0`,
+    name: "cita_duracion_valida"
+  )
+}
+
+model CitaBloque {
+  citaId        String
+  inicio        DateTime
+  profesionalId String
+  activo        Boolean     @default(true)
+  cita          Cita        @relation(fields: [citaId, profesionalId], references: [id, profesionalId])
+  profesional   Profesional @relation(fields: [profesionalId], references: [id])
+
+  @@id([citaId, inicio])
+  @@index([profesionalId, inicio], unique: true, where: sql`activo`, name: "cita_bloque_activo_unique")
+  @@index([inicio])
+}
+
+model Notificacion {
+  id               String             @id
+  citaId           String
+  eventoId         String             @unique
+  tipo             String
+  celularDestino   String
+  mensaje          String
+  estado           EstadoNotificacion
+  intentos         Int                @default(0)
+  ultimoError      String?
+  proximoIntentoEn DateTime?
+  creadoEn         DateTime           @default(now())
+  enviadoEn        DateTime?
+  cita             Cita               @relation(fields: [citaId], references: [id])
+
+  @@index([citaId])
+  @@index([citaId, creadoEn])
+  @@index([estado, creadoEn])
+}
+
+model OutboxEvento {
+  id               String    @id
+  tipo             String
+  payload          String    // JSON serializado
+  intentos         Int       @default(0)
+  proximoIntentoEn DateTime  @default(now())
+  creadoEn         DateTime  @default(now())
+  procesadoEn      DateTime?
+  ultimoError      String?
+
+  @@index([procesadoEn, proximoIntentoEn, creadoEn], name: "outbox_pendientes_idx")
+  @@map("outbox_evento")
+}
+
+model ClaveIdempotencia {
+  clave         String   @id
+  hashSolicitud String
+  respuesta     String
+  estadoHttp    Int
+  creadaEn      DateTime @default(now())
+  expiraEn      DateTime
+}
